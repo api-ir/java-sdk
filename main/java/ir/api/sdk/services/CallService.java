@@ -4,20 +4,17 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
+import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * برقراری تماس با مشتری و اعلام پیام‌های طولانی از طریق تماس. تماس تلفنی بلک‌لیست ندارد
- * و به تمامی شماره‌های ثابت و همراه قابل ارسال است.
- */
+/** برقراری تماس تلفنی و پخش پیام صوتی برای فهرستی از شماره‌ها */
 public final class CallService {
 
     private static final String URL = "https://s.api.ir/api/sw1/Call";
@@ -25,16 +22,13 @@ public final class CallService {
     private CallService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — ارسال گروهی به فهرستی از شماره‌ها، پردازش زمان‌بر */
-    private static int defaultTimeout() {
-        return 120;
-    }
-
     /**
+     * برقراری تماس تلفنی و پخش پیام صوتی برای فهرستی از شماره‌ها
+     *
      * @param voiceID        شناسه فایل صوتی
-     * @param numbers        لیستی از شماره موبایل‌ها یا تلفن‌های ثابت
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۲۰ ثانیه
-     * @return مقدار data از نوع Boolean است
+     * @param numbers        فهرست شماره‌های موبایل یا تلفن ثابت
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return مقدار data() برابر true یعنی تماس ثبت شد
      */
     public static ApiResult<Boolean> post(String voiceID, List<String> numbers, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -44,8 +38,14 @@ public final class CallService {
         return ApiIrClient.send(URL, body, Boolean.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param voiceID شناسه فایل صوتی
+     * @param numbers فهرست شماره‌های موبایل یا تلفن ثابت
+     * @return مقدار data() برابر true یعنی تماس ثبت شد
+     */
     public static ApiResult<Boolean> post(String voiceID, List<String> numbers) {
-        return post(voiceID, numbers, defaultTimeout());
+        return post(voiceID, numbers, ApiIrConfig.timeoutSeconds);
     }
 }

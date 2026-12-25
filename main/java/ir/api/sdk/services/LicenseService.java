@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام اعتبار مجوز شغلی (پروانه کسب) شخصی یا شرکتی و اطمینان از معتبر بودن مجوز صنفی. */
+/** استعلام اعتبار مجوز شغلی (پروانه کسب) با کد پیگیری */
 public final class LicenseService {
 
     private static final String URL = "https://s.api.ir/api/sw1/License";
@@ -22,23 +21,18 @@ public final class LicenseService {
     private LicenseService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام مجوز شغلی
+     * نتیجه‌ی استعلام اعتبار مجوز شغلی
      *
      * @param title        عنوان مجوز
      * @param trackingCode کد پیگیری مجوز
-     * @param isuuer       صادرکننده‌ی مجوز (املای فیلد دقیقاً مطابق OpenAPI)
+     * @param isuuer       صادر کننده مجوز
      * @param fullName     نام کامل
      * @param fatherName   نام پدر
      * @param nationalCode کد ملی
      * @param phone        تلفن
      * @param issueDate    تاریخ صدور
-     * @param expireDate   تاریخ انقضا
+     * @param expireDate   تاریخ انقضاء
      * @param province     استان
      * @param city         شهر
      * @param address      آدرس
@@ -61,9 +55,11 @@ public final class LicenseService {
     }
 
     /**
+     * استعلام اعتبار مجوز شغلی (پروانه کسب) با کد پیگیری
+     *
      * @param trackingCode   کد پیگیری مجوز
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link LicenseData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().title()
      */
     public static ApiResult<LicenseData> post(String trackingCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -72,8 +68,13 @@ public final class LicenseService {
         return ApiIrClient.send(URL, body, LicenseData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param trackingCode کد پیگیری مجوز
+     * @return نتیجه در data()، مثل data().title()
+     */
     public static ApiResult<LicenseData> post(String trackingCode) {
-        return post(trackingCode, defaultTimeout());
+        return post(trackingCode, ApiIrConfig.timeoutSeconds);
     }
 }

@@ -4,11 +4,9 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import ir.api.sdk.ApiIrClient;
 import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
@@ -16,10 +14,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * با دریافت کد ملی و تاریخ تولد، وضعیت نظام وظیفه را ارائه می‌دهد؛ برای احراز اصالت
- * و بررسی وضعیت خدمت در فرآیندهای استخدامی و اداری.
- */
+/** استعلام وضعیت نظام وظیفه با کد ملی و تاریخ تولد */
 public final class MilitaryStatusService {
 
     private static final String URL = "https://s.api.ir/api/sw1/MilitaryStatus";
@@ -27,13 +22,8 @@ public final class MilitaryStatusService {
     private MilitaryStatusService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام خدمت سربازی
+     * نتیجه‌ی استعلام خدمت سربازی
      *
      * @param isAllowed مجاز بودن شخص از نظر وضعیت نظام وظیفه
      */
@@ -41,10 +31,12 @@ public final class MilitaryStatusService {
     }
 
     /**
-     * @param nationalCode   کد ملی شخص جهت استعلام وضعیت نظام وظیفه
-     * @param birthDate      تاریخ تولد شخص به فرمت yyyy/mm/dd
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link MilitaryStatusData} است
+     * استعلام وضعیت نظام وظیفه با کد ملی و تاریخ تولد
+     *
+     * @param nationalCode   کد ملی
+     * @param birthDate      تاریخ تولد شمسی با قالب 1370/05/20
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().isAllowed()
      */
     public static ApiResult<MilitaryStatusData> post(String nationalCode, String birthDate, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -54,8 +46,14 @@ public final class MilitaryStatusService {
         return ApiIrClient.send(URL, body, MilitaryStatusData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param birthDate    تاریخ تولد شمسی با قالب 1370/05/20
+     * @return نتیجه در data()، مثل data().isAllowed()
+     */
     public static ApiResult<MilitaryStatusData> post(String nationalCode, String birthDate) {
-        return post(nationalCode, birthDate, defaultTimeout());
+        return post(nationalCode, birthDate, ApiIrConfig.timeoutSeconds);
     }
 }

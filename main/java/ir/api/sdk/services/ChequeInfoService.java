@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,10 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * با شناسه‌ی چک صیادی، جزئیاتی مانند نام دارنده، شماره شبا، شماره سریال، تاریخ صدور
- * و نوع چک را به‌صورت امن و قابل اعتماد دریافت کنید.
- */
+/** استعلام مشخصات کامل چک صیادی با شناسه چک */
 public final class ChequeInfoService {
 
     private static final String URL = "https://s.api.ir/api/sw1/ChequeInfo";
@@ -25,13 +21,8 @@ public final class ChequeInfoService {
     private ChequeInfoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام مشخصات چک صیادی
+     * نتیجه‌ی استعلام مشخصات چک صیادی
      *
      * @param iban           شماره شبا دارنده چک
      * @param issuedDate     تاریخ صدور دسته چک
@@ -54,9 +45,11 @@ public final class ChequeInfoService {
     }
 
     /**
-     * @param chequeID       شناسه چک صیاد
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link ChequeInfoData} است
+     * استعلام مشخصات کامل چک صیادی با شناسه چک
+     *
+     * @param chequeID       شناسه چک صیادی
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().name()
      */
     public static ApiResult<ChequeInfoData> post(String chequeID, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -65,8 +58,13 @@ public final class ChequeInfoService {
         return ApiIrClient.send(URL, body, ChequeInfoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param chequeID شناسه چک صیادی
+     * @return نتیجه در data()، مثل data().name()
+     */
     public static ApiResult<ChequeInfoData> post(String chequeID) {
-        return post(chequeID, defaultTimeout());
+        return post(chequeID, ApiIrConfig.timeoutSeconds);
     }
 }

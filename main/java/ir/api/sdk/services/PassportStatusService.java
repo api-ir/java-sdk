@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام اعتبار و وضعیت گذرنامه‌ی یک فرد؛ مناسب فعالان حوزه‌ی گردشگری. */
+/** استعلام اعتبار و وضعیت گذرنامه‌ی فرد */
 public final class PassportStatusService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PassportStatus";
@@ -22,13 +21,8 @@ public final class PassportStatusService {
     private PassportStatusService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام وضعیت پاسپورت
+     * نتیجه‌ی استعلام وضعیت پاسپورت
      *
      * @param hasRequest         آیا درخواست گذرنامه ثبت شده است؟
      * @param requestStatus      وضعیت درخواست گذرنامه
@@ -55,10 +49,12 @@ public final class PassportStatusService {
     }
 
     /**
+     * استعلام اعتبار و وضعیت گذرنامه‌ی فرد
+     *
      * @param nationalCode   کد ملی
-     * @param mobile         موبایل با فرمت 09120001111
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PassportStatusData} است
+     * @param mobile         شماره موبایل با قالب 09120001111
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().passportStatus()
      */
     public static ApiResult<PassportStatusData> post(String nationalCode, String mobile, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -68,8 +64,14 @@ public final class PassportStatusService {
         return ApiIrClient.send(URL, body, PassportStatusData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param mobile       شماره موبایل با قالب 09120001111
+     * @return نتیجه در data()، مثل data().passportStatus()
+     */
     public static ApiResult<PassportStatusData> post(String nationalCode, String mobile) {
-        return post(nationalCode, mobile, defaultTimeout());
+        return post(nationalCode, mobile, ApiIrConfig.timeoutSeconds);
     }
 }

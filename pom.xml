@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  API.IR Java SDK
+  تعریف پروژه و تنها وابستگی آن (Jackson)
+
+  https://api.ir
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ir.api</groupId>
+    <artifactId>apiir-sdk</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <name>API.IR Java SDK</name>
+    <description>SDK رسمی api.ir برای Java: وب‌سرویس‌های احراز هویت، استعلام هویتی و بانکی، OTP و پیامک</description>
+    <url>https://api.ir</url>
+
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://github.com/api-ir/java-sdk/blob/main/LICENSE</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
+    <scm>
+        <url>https://github.com/api-ir/java-sdk</url>
+        <connection>scm:git:https://github.com/api-ir/java-sdk.git</connection>
+    </scm>
+
+    <properties>
+        <maven.compiler.release>17</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <build>
+        <!-- ریشه‌ی مخزن پوشه‌ی src/ پروژه است و سورس مستقیم در main/java قرار دارد -->
+        <sourceDirectory>main/java</sourceDirectory>
+    </build>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.23.1</version>
+        </dependency>
+    </dependencies>
+</project>

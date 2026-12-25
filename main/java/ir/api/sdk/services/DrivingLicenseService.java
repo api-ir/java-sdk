@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** استعلام گواهینامه‌ی رانندگی (نسخه‌ی جدید): بررسی اعتبار گواهینامه‌ی فرد. */
+/** استعلام اعتبار گواهینامه رانندگی (نسخه جدید) */
 public final class DrivingLicenseService {
 
     private static final String URL = "https://s.api.ir/api/sw1/DrivingLicense";
@@ -23,13 +22,16 @@ public final class DrivingLicenseService {
     private DrivingLicenseService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
+    /**
+     * نتیجه‌ی استعلام گواهینامه رانندگی جدید
+     *
+     * @param licenses گواهینامه ها
+     */
+    public record DrivingLicenseData(List<DrivingLicenseItem> licenses) {
     }
 
     /**
-     * یک گواهینامه
+     * بخشی از نتیجه: DrivingLicenseItem
      *
      * @param nationalCode  کد ملی دارنده گواهینامه
      * @param firstName     نام
@@ -60,18 +62,12 @@ public final class DrivingLicenseService {
     }
 
     /**
-     * ساختار data در پاسخ استعلام گواهینامه جدید
+     * استعلام اعتبار گواهینامه رانندگی (نسخه جدید)
      *
-     * @param licenses گواهینامه‌ها
-     */
-    public record DrivingLicenseData(List<DrivingLicenseItem> licenses) {
-    }
-
-    /**
      * @param nationalCode   کد ملی یا شناسه ملی
-     * @param mobile         موبایل با فرمت 09120001111
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link DrivingLicenseData} است
+     * @param mobile         شماره موبایل با قالب 09120001111
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().licenses()
      */
     public static ApiResult<DrivingLicenseData> post(String nationalCode, String mobile, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -81,8 +77,14 @@ public final class DrivingLicenseService {
         return ApiIrClient.send(URL, body, DrivingLicenseData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی یا شناسه ملی
+     * @param mobile       شماره موبایل با قالب 09120001111
+     * @return نتیجه در data()، مثل data().licenses()
+     */
     public static ApiResult<DrivingLicenseData> post(String nationalCode, String mobile) {
-        return post(nationalCode, mobile, defaultTimeout());
+        return post(nationalCode, mobile, ApiIrConfig.timeoutSeconds);
     }
 }

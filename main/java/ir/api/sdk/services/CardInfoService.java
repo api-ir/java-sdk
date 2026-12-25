@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام نام صاحب یک کارت بانکی. */
+/** استعلام نام صاحب یک کارت بانکی */
 public final class CardInfoService {
 
     private static final String URL = "https://s.api.ir/api/sw1/CardInfo";
@@ -22,23 +21,20 @@ public final class CardInfoService {
     private CardInfoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام نام مالک کارت
+     * نتیجه‌ی استعلام نام مالک کارت بانکی
      *
-     * @param name نام دارنده‌ی کارت
+     * @param name نام کارت
      */
     public record CardInfoData(String name) {
     }
 
     /**
-     * @param cardNumber     شماره کارت بانکی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link CardInfoData} است
+     * استعلام نام صاحب یک کارت بانکی
+     *
+     * @param cardNumber     شماره کارت بانکی ۱۶ رقمی
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().name()
      */
     public static ApiResult<CardInfoData> post(String cardNumber, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -47,8 +43,13 @@ public final class CardInfoService {
         return ApiIrClient.send(URL, body, CardInfoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param cardNumber شماره کارت بانکی ۱۶ رقمی
+     * @return نتیجه در data()، مثل data().name()
+     */
     public static ApiResult<CardInfoData> post(String cardNumber) {
-        return post(cardNumber, defaultTimeout());
+        return post(cardNumber, ApiIrConfig.timeoutSeconds);
     }
 }

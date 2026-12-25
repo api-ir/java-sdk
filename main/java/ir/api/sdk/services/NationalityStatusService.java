@@ -4,11 +4,9 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import ir.api.sdk.ApiIrClient;
 import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
@@ -16,7 +14,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام اطلاعات کارت اتباع از مراجع انتظامی و تعیین اعتبار کارت اتباع. */
+/** استعلام اعتبار کارت اتباع از مراجع انتظامی */
 public final class NationalityStatusService {
 
     private static final String URL = "https://s.api.ir/api/sw1/NationalityStatus";
@@ -24,23 +22,18 @@ public final class NationalityStatusService {
     private NationalityStatusService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام وضعیت اتباع
+     * نتیجه‌ی استعلام وضعیت اتباع
      *
      * @param id               شناسه
-     * @param uniqeCode        کد یکتا (املای فیلد دقیقاً مطابق OpenAPI)
+     * @param uniqeCode        کد یکتا
      * @param fidaCode         کد فیدا
      * @param birthDate        تاریخ تولد میلادی
      * @param birthDatePersian تاریخ تولد شمسی
      * @param firstName        نام
      * @param lastName         نام خانوادگی
      * @param fatherName       نام پدر
-     * @param grandFatherName  نام پدربزرگ
+     * @param grandFatherName  نام پدر بزرگ
      * @param gender           جنسیت
      * @param provinceID       شناسه استان
      * @param province         نام استان
@@ -50,7 +43,7 @@ public final class NationalityStatusService {
      * @param familyID         شناسه خانواده
      * @param exit             خروج؟
      * @param identityCode     کد شناسایی
-     * @param relative         نسبت
+     * @param relative         relative
      * @param education        تحصیلات
      * @param isActive         فعال
      * @param deleteAt         حذف شده؟
@@ -81,10 +74,12 @@ public final class NationalityStatusService {
     }
 
     /**
-     * @param code           کد
-     * @param codeType       نوع کد: کد شناسایی تبعه=1 فیدا=2 شناسه فراگیر ناجا=3 کد یکتا=4
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link NationalityStatusData} است
+     * استعلام اعتبار کارت اتباع از مراجع انتظامی
+     *
+     * @param code           کد تبعه، متناسب با codeType
+     * @param codeType       نوع کد؛ مقدارها در نکته آمده است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().firstName()
      */
     public static ApiResult<NationalityStatusData> post(String code, int codeType, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -94,8 +89,14 @@ public final class NationalityStatusService {
         return ApiIrClient.send(URL, body, NationalityStatusData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param code     کد تبعه، متناسب با codeType
+     * @param codeType نوع کد؛ مقدارها در نکته آمده است
+     * @return نتیجه در data()، مثل data().firstName()
+     */
     public static ApiResult<NationalityStatusData> post(String code, int codeType) {
-        return post(code, codeType, defaultTimeout());
+        return post(code, codeType, ApiIrConfig.timeoutSeconds);
     }
 }

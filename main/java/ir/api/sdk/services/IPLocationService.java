@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** لوکیشن یک IP را برمی‌گرداند. */
+/** دریافت موقعیت جغرافیایی یک IP */
 public final class IPLocationService {
 
     private static final String URL = "https://s.api.ir/api/sw1/IPLocation";
@@ -22,15 +21,10 @@ public final class IPLocationService {
     private IPLocationService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ تشخیص موقعیت IP
+     * نتیجه‌ی وب سرویس تشخیص موقعیت IP
      *
-     * @param query       آی‌پی استعلام‌شده
+     * @param query       آی پی استعلام شده
      * @param status      وضعیت
      * @param country     کشور
      * @param countryCode کد کشور
@@ -40,10 +34,10 @@ public final class IPLocationService {
      * @param zip         کد پستی
      * @param lat         طول جغرافیایی
      * @param lon         عرض جغرافیایی
-     * @param timezone    منطقه‌ی زمانی
-     * @param isp         آی‌اس‌پی
+     * @param timezone    منطقه
+     * @param isp         آی اس پی
      * @param org         سازمان
-     * @param as          شناسه‌ی بین‌المللی سیستم شبکه
+     * @param as          شناسه بین‌المللی سیستم شبکه
      */
     public record IPLocationData(
             String query,
@@ -63,9 +57,11 @@ public final class IPLocationService {
     }
 
     /**
-     * @param ip             آی‌پی ورژن ۴
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link IPLocationData} است
+     * دریافت موقعیت جغرافیایی یک IP
+     *
+     * @param ip             نشانی IP نسخه‌ی ۴
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().country()
      */
     public static ApiResult<IPLocationData> post(String ip, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -74,8 +70,13 @@ public final class IPLocationService {
         return ApiIrClient.send(URL, body, IPLocationData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param ip نشانی IP نسخه‌ی ۴
+     * @return نتیجه در data()، مثل data().country()
+     */
     public static ApiResult<IPLocationData> post(String ip) {
-        return post(ip, defaultTimeout());
+        return post(ip, ApiIrConfig.timeoutSeconds);
     }
 }

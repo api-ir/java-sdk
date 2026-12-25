@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** ایرانی بودن IP کاربر را مشخص می‌کند. */
+/** تشخیص ایرانی بودن IP کاربر */
 public final class IPIsIranService {
 
     private static final String URL = "https://s.api.ir/api/sw1/IPIsIran";
@@ -22,15 +21,12 @@ public final class IPIsIranService {
     private IPIsIranService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * @param ip             آی‌پی ورژن ۴
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع Boolean است (true یعنی IP ایرانی است)
+     * تشخیص ایرانی بودن IP کاربر
+     *
+     * @param ip             نشانی IP نسخه‌ی ۴
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return مقدار data() برابر true یعنی آی‌پی ایرانی است
      */
     public static ApiResult<Boolean> post(String ip, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -39,8 +35,13 @@ public final class IPIsIranService {
         return ApiIrClient.send(URL, body, Boolean.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param ip نشانی IP نسخه‌ی ۴
+     * @return مقدار data() برابر true یعنی آی‌پی ایرانی است
+     */
     public static ApiResult<Boolean> post(String ip) {
-        return post(ip, defaultTimeout());
+        return post(ip, ApiIrConfig.timeoutSeconds);
     }
 }

@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,10 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * نسخه‌ی پرو چک برگشتی: علاوه بر تعداد و مبلغ، لیست چک‌ها به‌همراه اطلاعات شعبه‌ی
- * برگشت‌دهنده برگردانده می‌شود. این نسخه فقط به شرکت‌ها و سازمان‌ها قابل ارائه است.
- */
+/** استعلام تعداد، مبلغ و فهرست چک‌های برگشتی با شعبه */
 public final class UnpaidChequeProService {
 
     private static final String URL = "https://s.api.ir/api/sw1/UnpaidChequePro";
@@ -26,13 +22,25 @@ public final class UnpaidChequeProService {
     private UnpaidChequeProService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
+    /**
+     * نتیجه‌ی استعلام تعداد چک برگشتی پرو
+     *
+     * @param nationalCode کد ملی کاربر
+     * @param legalId      شناسه ملی شخص حقوقی
+     * @param name         نام و نام خانوادگی کاربر
+     * @param count        تعداد چک برگشتی
+     * @param chequeList   لیست چک‌های برگشتی کاربر
+     */
+    public record UnpaidChequeProData(
+            String nationalCode,
+            String legalId,
+            String name,
+            Integer count,
+            List<ChequeItem> chequeList) {
     }
 
     /**
-     * یک چک برگشتی
+     * بخشی از نتیجه: ChequeItem
      *
      * @param accountNumber         شماره حساب مربوط به چک
      * @param amount                مبلغ چک برگشتی
@@ -65,26 +73,11 @@ public final class UnpaidChequeProService {
     }
 
     /**
-     * ساختار data در پاسخ استعلام چک برگشتی پرو
+     * استعلام تعداد، مبلغ و فهرست چک‌های برگشتی با شعبه
      *
-     * @param nationalCode کد ملی کاربر
-     * @param legalId      شناسه ملی شخص حقوقی
-     * @param name         نام و نام خانوادگی کاربر
-     * @param count        تعداد چک برگشتی
-     * @param chequeList   لیست چک‌های برگشتی کاربر
-     */
-    public record UnpaidChequeProData(
-            String nationalCode,
-            String legalId,
-            String name,
-            Integer count,
-            List<ChequeItem> chequeList) {
-    }
-
-    /**
      * @param nationalCode   کد ملی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link UnpaidChequeProData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().chequeList()
      */
     public static ApiResult<UnpaidChequeProData> post(String nationalCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -93,8 +86,13 @@ public final class UnpaidChequeProService {
         return ApiIrClient.send(URL, body, UnpaidChequeProData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @return نتیجه در data()، مثل data().chequeList()
+     */
     public static ApiResult<UnpaidChequeProData> post(String nationalCode) {
-        return post(nationalCode, defaultTimeout());
+        return post(nationalCode, ApiIrConfig.timeoutSeconds);
     }
 }

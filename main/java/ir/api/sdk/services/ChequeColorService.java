@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,10 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * استعلام رنگ چک: پیش از دریافت چک، اعتبار مالی صادرکننده را با وضعیت رنگی و قابل‌فهم
- * بررسی کنید و میزان ریسک معامله را بسنجید.
- */
+/** استعلام رنگ چک صیادی برای سنجش ریسک معامله */
 public final class ChequeColorService {
 
     private static final String URL = "https://s.api.ir/api/sw1/ChequeColor";
@@ -25,27 +21,22 @@ public final class ChequeColorService {
     private ChequeColorService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام رنگ چک
+     * نتیجه‌ی استعلام رنگ چک صیادی
      *
-     * @param chequeColor     نام رنگ چک
-     * @param chequeColorCode کد رنگ: سفید=1 زرد=2 نارنجی=3 قهوه‌ای=4 قرمز=5
+     * @param chequeColor     کد رنگ چک
+     * @param chequeColorCode سفید=1 زرد=2 نارنجی=3 قهوه‌ای=4 قرمز=5
      */
-    public record ChequeColorData(
-            String chequeColor,
-            int chequeColorCode) {
+    public record ChequeColorData(String chequeColor, int chequeColorCode) {
     }
 
     /**
+     * استعلام رنگ چک صیادی برای سنجش ریسک معامله
+     *
      * @param nationalCode   کد ملی یا شناسه ملی
-     * @param isCompany      حقوقی یا حقیقی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link ChequeColorData} است
+     * @param isCompany      شخص حقوقی true و شخص حقیقی false
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().chequeColor()
      */
     public static ApiResult<ChequeColorData> post(String nationalCode, boolean isCompany, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -55,13 +46,14 @@ public final class ChequeColorService {
         return ApiIrClient.send(URL, body, ChequeColorData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی یا شناسه ملی
+     * @param isCompany    شخص حقوقی true و شخص حقیقی false
+     * @return نتیجه در data()، مثل data().chequeColor()
+     */
     public static ApiResult<ChequeColorData> post(String nationalCode, boolean isCompany) {
-        return post(nationalCode, isCompany, defaultTimeout());
-    }
-
-    /** نسخه‌ی کوتاه برای شخص حقیقی (isCompany = false) */
-    public static ApiResult<ChequeColorData> post(String nationalCode) {
-        return post(nationalCode, false);
+        return post(nationalCode, isCompany, ApiIrConfig.timeoutSeconds);
     }
 }

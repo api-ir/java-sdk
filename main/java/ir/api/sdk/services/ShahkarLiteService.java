@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,10 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * نسخه‌ی Lite شاهکار: تطبیق کد ملی با شماره موبایل. تفاوت آن با نسخه‌ی اصلی در قیمت و
- * نوع ارسال دیتا است و مناسب کسب‌وکارهای کوچک است.
- */
+/** نسخه Lite شاهکار؛ تطبیق کد ملی با موبایل، مناسب کسب‌وکارهای کوچک */
 public final class ShahkarLiteService {
 
     private static final String URL = "https://s.api.ir/api/sw1/ShahkarLite";
@@ -25,16 +21,13 @@ public final class ShahkarLiteService {
     private ShahkarLiteService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
+     * نسخه Lite شاهکار؛ تطبیق کد ملی با موبایل، مناسب کسب‌وکارهای کوچک
+     *
      * @param nationalCode   کد ملی
-     * @param mobile         موبایل با فرمت 09120001111
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع Boolean است (true یعنی تطابق دارد)
+     * @param mobile         شماره موبایل با قالب 09120001111
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return مقدار data() برابر true یعنی تطابق دارد
      */
     public static ApiResult<Boolean> post(String nationalCode, String mobile, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -44,8 +37,14 @@ public final class ShahkarLiteService {
         return ApiIrClient.send(URL, body, Boolean.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param mobile       شماره موبایل با قالب 09120001111
+     * @return مقدار data() برابر true یعنی تطابق دارد
+     */
     public static ApiResult<Boolean> post(String nationalCode, String mobile) {
-        return post(nationalCode, mobile, defaultTimeout());
+        return post(nationalCode, mobile, ApiIrConfig.timeoutSeconds);
     }
 }

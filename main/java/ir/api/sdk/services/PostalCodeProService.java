@@ -4,11 +4,9 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import ir.api.sdk.ApiIrClient;
 import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
@@ -16,7 +14,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام آدرس دقیق یک کد پستی از پست به‌همراه لوکیشن (نسخه Pro). */
+/** استعلام آدرس دقیق کد پستی به‌همراه موقعیت جغرافیایی */
 public final class PostalCodeProService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PostalCodePro";
@@ -24,13 +22,8 @@ public final class PostalCodeProService {
     private PostalCodeProService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام کدپستی Pro
+     * نتیجه‌ی سرویس استعلام کدپستی نسخه Pro
      *
      * @param province     استان
      * @param city         شهر
@@ -46,7 +39,7 @@ public final class PostalCodeProService {
      * @param address      آدرس
      * @param mapUrl       لینک نمایش لوکیشن
      * @param lat          عرض جغرافیایی
-     * @param longitude    طول جغرافیایی — کلید JSON آن {@code long} است (کلمه‌ی رزروشده در جاوا)
+     * @param longitude    طول جغرافیایی
      */
     public record PostalCodeProData(
             String province,
@@ -67,9 +60,11 @@ public final class PostalCodeProService {
     }
 
     /**
-     * @param postalCode     کد پستی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PostalCodeProData} است
+     * استعلام آدرس دقیق کد پستی به‌همراه موقعیت جغرافیایی
+     *
+     * @param postalCode     کد پستی ۱۰ رقمی
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().address()
      */
     public static ApiResult<PostalCodeProData> post(String postalCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -78,8 +73,13 @@ public final class PostalCodeProService {
         return ApiIrClient.send(URL, body, PostalCodeProData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param postalCode کد پستی ۱۰ رقمی
+     * @return نتیجه در data()، مثل data().address()
+     */
     public static ApiResult<PostalCodeProData> post(String postalCode) {
-        return post(postalCode, defaultTimeout());
+        return post(postalCode, ApiIrConfig.timeoutSeconds);
     }
 }

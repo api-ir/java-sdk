@@ -4,11 +4,9 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-
 import ir.api.sdk.ApiIrClient;
 import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
@@ -17,10 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * فهرست کامل پلاک‌های فعال متعلق به یک فرد همراه با وضعیت فعال یا فک‌شده بودن،
- * تاریخ فک و توضیحات هر پلاک؛ برای مدیریت خودروها و بررسی سوابق مالکیت.
- */
+/** فهرست پلاک‌های فعال فرد با وضعیت فک و تاریخ */
 public final class ActivePlatesService {
 
     private static final String URL = "https://s.api.ir/api/sw1/ActivePlates";
@@ -28,13 +23,8 @@ public final class ActivePlatesService {
     private ActivePlatesService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * یک پلاک (هر عضو لیست data)
+     * نتیجه‌ی استعلام پلاک های فعال
      *
      * @param nationalCode       کد ملی دارنده پلاک
      * @param plateNumber        شماره پلاک خودرو
@@ -53,10 +43,12 @@ public final class ActivePlatesService {
     }
 
     /**
-     * @param nationalCode   کد ملی صاحب خودرو
-     * @param mobile         شماره موبایل صاحب خودرو
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data لیستی از {@link ActivePlate} است
+     * فهرست پلاک‌های فعال فرد با وضعیت فک و تاریخ
+     *
+     * @param nationalCode   کد ملی
+     * @param mobile         شماره موبایل با قالب 09120001111
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return فهرست نتیجه در data()
      */
     public static ApiResult<List<ActivePlate>> post(String nationalCode, String mobile, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -66,8 +58,14 @@ public final class ActivePlatesService {
         return ApiIrClient.send(URL, body, new TypeReference<List<ActivePlate>>() { }, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param mobile       شماره موبایل با قالب 09120001111
+     * @return فهرست نتیجه در data()
+     */
     public static ApiResult<List<ActivePlate>> post(String nationalCode, String mobile) {
-        return post(nationalCode, mobile, defaultTimeout());
+        return post(nationalCode, mobile, ApiIrConfig.timeoutSeconds);
     }
 }

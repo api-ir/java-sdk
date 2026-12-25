@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,10 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * با کد پیگیری مرسوله، نوع ارسال، مبدا و مقصد، فرستنده و گیرنده، وزن، هزینه و
- * تمامی رویدادهای مسیر بسته از تولید بارکد تا تحویل نهایی را نمایش می‌دهد.
- */
+/** پیگیری وضعیت و رویدادهای مرسوله‌ی پستی با کد رهگیری */
 public final class PostalTrackingService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PostalTracking";
@@ -26,30 +22,8 @@ public final class PostalTrackingService {
     private PostalTrackingService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * یک رویداد مسیر بسته
-     *
-     * @param date       تاریخ
-     * @param event      رویداد
-     * @param id         شماره
-     * @param postalNode موقعیت پستی
-     * @param time       ساعت
-     */
-    public record PostalTrackingItem(
-            String date,
-            String event,
-            String id,
-            String postalNode,
-            String time) {
-    }
-
-    /**
-     * ساختار data در پاسخ رهگیری بسته پستی
+     * نتیجه‌ی سرویس رهیگیری بسته پستی
      *
      * @param postType              نوع ارسال
      * @param sourcePostOffice      دفتر پست مبدا
@@ -61,7 +35,7 @@ public final class PostalTrackingService {
      * @param destinationPostalCode کدپستی مقصد
      * @param weight                وزن
      * @param totalAmount           هزینه
-     * @param details               جزئیات رویدادها
+     * @param details               جزئیات
      */
     public record PostalTrackingData(
             String postType,
@@ -78,9 +52,28 @@ public final class PostalTrackingService {
     }
 
     /**
+     * بخشی از نتیجه: PostalTrackingItem
+     *
+     * @param date       تاریخ
+     * @param event      رویداد
+     * @param id         شماره
+     * @param postalNode موقعیت پستی
+     * @param time       ساعت
+     */
+    public record PostalTrackingItem(
+            String date,
+            String event,
+            String id,
+            String postalNode,
+            String time) {
+    }
+
+    /**
+     * پیگیری وضعیت و رویدادهای مرسوله‌ی پستی با کد رهگیری
+     *
      * @param trackingCode   کد رهگیری مرسوله
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PostalTrackingData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().details()
      */
     public static ApiResult<PostalTrackingData> post(String trackingCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -89,8 +82,13 @@ public final class PostalTrackingService {
         return ApiIrClient.send(URL, body, PostalTrackingData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param trackingCode کد رهگیری مرسوله
+     * @return نتیجه در data()، مثل data().details()
+     */
     public static ApiResult<PostalTrackingData> post(String trackingCode) {
-        return post(trackingCode, defaultTimeout());
+        return post(trackingCode, ApiIrConfig.timeoutSeconds);
     }
 }

@@ -4,18 +4,14 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import ir.api.sdk.ApiIrClient;
+import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
 
-/**
- * احراز هویت بایومتریک +Live: فیلم کوتاه از چهره‌ی فرد با اطلاعات هویتی و تصویر کارت ملی
- * مقایسه می‌شود، زنده‌سنجی انجام می‌شود و تطبیق متن خوانده‌شده نیز بررسی می‌گردد.
- */
+/** احراز هویت بایومتریک ویدئویی با تطبیق چهره، زنده‌سنجی و گفتار */
 public final class VideoVerifyService {
 
     private static final String URL = "https://s.api.ir/api/sw1/VideoVerify";
@@ -23,23 +19,17 @@ public final class VideoVerifyService {
     private VideoVerifyService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — ارسال ویدئوی Base64 (تا ۵ مگابایت) و پردازش بایومتریک زمان‌بر */
-    private static int defaultTimeout() {
-        return 180;
-    }
-
     /**
-     * ورودی سرویس احراز ویدئویی (بیش از پنج پارامتر → record ورودی).
-     * نام هر جزء دقیقاً همان کلید JSON در OpenAPI است.
+     * ورودی سرویس VideoVerify؛ مقدار اختیاری می‌تواند null باشد
      *
      * @param nationalCode      کد ملی
-     * @param birthDate         تاریخ تولد به فرمت 1370/1/1
-     * @param serialNumber      سریال پشت کارت ملی یا رهگیری رسید کارت ملی (حداقل ۵ نویسه)
-     * @param videoBase64       ویدئوی سلفی کاربر به‌صورت Base64 و حداکثر ۵ مگابایت
-     * @param speechText        متن تصادفی که فرد هنگام ضبط می‌خواند؛ از VideoVerifySpeechText دریافت کنید (حداقل ۱۰ نویسه)
-     * @param matchingThreshold حد آستانه‌ی تطبیق چهره (اختیاری؛ پیش‌فرض ۸۰)
-     * @param livenessThreshold حد آستانه‌ی زنده‌سنجی (اختیاری؛ پیش‌فرض ۸۰)
-     * @param speechThreshold   حد آستانه‌ی تطبیق گفتار (اختیاری؛ پیش‌فرض ۵۰)
+     * @param birthDate         تاریخ تولد شمسی با قالب 1370/1/1
+     * @param serialNumber      سریال پشت کارت ملی یا کد رهگیری رسید آن؛ دست‌کم ۵ نویسه
+     * @param videoBase64       ویدئوی سلفی با قالب Base64، حداکثر ۵ مگابایت
+     * @param speechText        متنی که کاربر هنگام ضبط ویدئو می‌خواند؛ دست‌کم ۱۰ نویسه
+     * @param matchingThreshold حد آستانه‌ی تطبیق چهره
+     * @param livenessThreshold حد آستانه‌ی زنده‌سنجی
+     * @param speechThreshold   حد آستانه‌ی تطبیق گفتار
      */
     public record VideoVerifyRequest(
             String nationalCode,
@@ -51,25 +41,28 @@ public final class VideoVerifyService {
             Integer livenessThreshold,
             Integer speechThreshold) {
 
-        /** ساخت ورودی با حد آستانه‌های پیش‌فرض OpenAPI (۸۰ / ۸۰ / ۵۰) */
+        /** ساخت ورودی فقط با مقدارهای اجباری */
         public static VideoVerifyRequest of(
-                String nationalCode, String birthDate, String serialNumber,
-                String videoBase64, String speechText) {
+                String nationalCode,
+                String birthDate,
+                String serialNumber,
+                String videoBase64,
+                String speechText) {
             return new VideoVerifyRequest(
-                    nationalCode, birthDate, serialNumber, videoBase64, speechText, 80, 80, 50);
+                    nationalCode, birthDate, serialNumber, videoBase64, speechText, null, null, null);
         }
     }
 
     /**
-     * ساختار data در پاسخ احراز ویدئویی
+     * نتیجه‌ی احراز ویدئویی بایومتریک
      *
      * @param matchingScore   میزان تطبیق چهره
-     * @param isMatch         تطبیق چهره
-     * @param livenessScore   میزان تطبیق زنده‌سنجی
+     * @param isMatch         تطبیق
+     * @param livenessScore   میزان تطبیق زنده سنجی
      * @param isLiveness      زنده بودن
      * @param speechScore     میزان تطبیق گفتار
      * @param isSpeechMatched تطبیق گفتار
-     * @param isPassed        نتیجه‌ی نهایی
+     * @param isPassed        نتیجه نهایی
      */
     public record VideoVerifyData(
             int matchingScore,
@@ -82,16 +75,23 @@ public final class VideoVerifyService {
     }
 
     /**
-     * @param request        ورودی سرویس؛ برای مقادیر پیش‌فرض از {@link VideoVerifyRequest#of} استفاده کنید
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۱۸۰ ثانیه
-     * @return مقدار data از نوع {@link VideoVerifyData} است
+     * احراز هویت بایومتریک ویدئویی با تطبیق چهره، زنده‌سنجی و گفتار
+     *
+     * @param request        ورودی سرویس
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().isPassed()
      */
     public static ApiResult<VideoVerifyData> post(VideoVerifyRequest request, int timeoutSeconds) {
         return ApiIrClient.send(URL, request, VideoVerifyData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param request ورودی سرویس
+     * @return نتیجه در data()، مثل data().isPassed()
+     */
     public static ApiResult<VideoVerifyData> post(VideoVerifyRequest request) {
-        return post(request, defaultTimeout());
+        return post(request, ApiIrConfig.timeoutSeconds);
     }
 }

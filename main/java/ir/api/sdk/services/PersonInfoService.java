@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,10 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * با دریافت کد ملی و تاریخ تولد صحیح، مشخصات هویتی و زنده بودن فرد را از ثبت احوال
- * استعلام می‌کند. (نیاز به سطح مجوز trust level)
- */
+/** استعلام مشخصات هویتی و زنده بودن فرد با کد ملی و تاریخ تولد */
 public final class PersonInfoService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PersonInfo";
@@ -25,15 +21,10 @@ public final class PersonInfoService {
     private PersonInfoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام مشخصات هویتی
+     * نتیجه‌ی استعلام مشخصات هویتی
      *
-     * @param nationalCode کد ملی استعلام‌شده
+     * @param nationalCode کد ملی استعلام شده
      * @param firstName    نام
      * @param lastName     نام خانوادگی
      * @param fatherName   نام پدر
@@ -50,10 +41,12 @@ public final class PersonInfoService {
     }
 
     /**
+     * استعلام مشخصات هویتی و زنده بودن فرد با کد ملی و تاریخ تولد
+     *
      * @param nationalCode   کد ملی
-     * @param birthDate      تاریخ تولد به فرمت 1370/1/1
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PersonInfoData} است
+     * @param birthDate      تاریخ تولد شمسی با قالب 1370/1/1
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().firstName()
      */
     public static ApiResult<PersonInfoData> post(String nationalCode, String birthDate, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -63,8 +56,14 @@ public final class PersonInfoService {
         return ApiIrClient.send(URL, body, PersonInfoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param birthDate    تاریخ تولد شمسی با قالب 1370/1/1
+     * @return نتیجه در data()، مثل data().firstName()
+     */
     public static ApiResult<PersonInfoData> post(String nationalCode, String birthDate) {
-        return post(nationalCode, birthDate, defaultTimeout());
+        return post(nationalCode, birthDate, ApiIrConfig.timeoutSeconds);
     }
 }

@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,10 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * با دریافت شناسه ملی، اطلاعات ثبتی شخص حقوقی (شرکت، موسسه یا سازمان) را استعلام می‌کند؛
- * برای اعتبارسنجی و استعلام دقیق مشخصات شخص حقوقی.
- */
+/** استعلام اطلاعات ثبتی شخص حقوقی با شناسه ملی */
 public final class CompanyInfoService {
 
     private static final String URL = "https://s.api.ir/api/sw1/CompanyInfo";
@@ -25,13 +21,8 @@ public final class CompanyInfoService {
     private CompanyInfoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام شخص حقوقی
+     * نتیجه‌ی استعلام شخص حقوقی
      *
      * @param companyType    نوع شرکت
      * @param name           نام شرکت
@@ -60,9 +51,11 @@ public final class CompanyInfoService {
     }
 
     /**
+     * استعلام اطلاعات ثبتی شخص حقوقی با شناسه ملی
+     *
      * @param nationalID     شناسه ملی شرکت
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link CompanyInfoData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().name()
      */
     public static ApiResult<CompanyInfoData> post(String nationalID, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -71,8 +64,13 @@ public final class CompanyInfoService {
         return ApiIrClient.send(URL, body, CompanyInfoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalID شناسه ملی شرکت
+     * @return نتیجه در data()، مثل data().name()
+     */
     public static ApiResult<CompanyInfoData> post(String nationalID) {
-        return post(nationalID, defaultTimeout());
+        return post(nationalID, ApiIrConfig.timeoutSeconds);
     }
 }

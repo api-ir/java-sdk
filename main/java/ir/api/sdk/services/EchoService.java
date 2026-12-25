@@ -1,10 +1,9 @@
 /*
  * API.IR Java SDK
- * Echo — سرویس تست و پیاده‌سازی رایگان (Sandbox)
+ * Echo
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,10 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * سرویس Echo برای تمرین، تست، دیباگ و پیاده‌سازی صحیح و رایگان وب‌سرویس‌ها پیش از
- * پیاده‌سازی عملیاتی. ساختار آن با دیگر وب‌سرویس‌ها یکسان است.
- */
+/** تست و پیاده‌سازی رایگان با ساختاری یکسان با سایر وب‌سرویس‌ها */
 public final class EchoService {
 
     private static final String URL = "https://s.api.ir/api/Sandbox/Echo";
@@ -26,18 +22,13 @@ public final class EchoService {
     private EchoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک تست، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ Echo
+     * نتیجه‌ی Echo
      *
-     * @param greeting    دیتای نمونه‌ی رشته‌ای: پیام خوش‌آمدگویی
-     * @param job         دیتای نمونه‌ی رشته‌ای: شغل
-     * @param quirks      دیتای نمونه‌ی لیست: خصوصیات
-     * @param tokenStatus دیتای نمونه‌ی بولین: وضعیت توکن/کلید
+     * @param greeting    دیتا نمونه رشته ای : پیام خوش‌آمدگویی
+     * @param job         دیتا نمونه رشته ای : شغل
+     * @param quirks      دیتا نمونه لیست : خصوصیات
+     * @param tokenStatus دیتا نمونه بولین : وضعیت توکن/کلید
      */
     public record EchoData(
             String greeting,
@@ -47,9 +38,11 @@ public final class EchoService {
     }
 
     /**
-     * @param name           نام شما؟
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link EchoData} است
+     * تست و پیاده‌سازی رایگان با ساختاری یکسان با سایر وب‌سرویس‌ها
+     *
+     * @param name           نام شما
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().greeting()
      */
     public static ApiResult<EchoData> post(String name, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -58,8 +51,13 @@ public final class EchoService {
         return ApiIrClient.send(URL, body, EchoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param name نام شما
+     * @return نتیجه در data()، مثل data().greeting()
+     */
     public static ApiResult<EchoData> post(String name) {
-        return post(name, defaultTimeout());
+        return post(name, ApiIrConfig.timeoutSeconds);
     }
 }

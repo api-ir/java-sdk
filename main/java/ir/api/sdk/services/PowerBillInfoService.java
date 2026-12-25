@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام وضعیت پرداخت قبوض برق به‌همراه مشخصات مشترک. */
+/** وضعیت پرداخت قبض برق به‌همراه مشخصات مشترک */
 public final class PowerBillInfoService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PowerBillInfo";
@@ -22,25 +21,39 @@ public final class PowerBillInfoService {
     private PowerBillInfoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
+    /**
+     * نتیجه‌ی وب سرویس قبض برق با جزئیات
+     *
+     * @param info   info
+     * @param print  print
+     * @param amount مبلغ
+     * @param billID شناسه قبض
+     * @param payID  شناسه پرداخت
+     * @param date   تاریخ
+     */
+    public record PowerBillInfoData(
+            BillInfo info,
+            String print,
+            long amount,
+            String billID,
+            String payID,
+            String date) {
     }
 
     /**
-     * مشخصات اشتراک
+     * بخشی از نتیجه: BillInfo
      *
      * @param ownerName          نام مشترک
      * @param address            آدرس
      * @param postalCode         کد پستی
      * @param usageType          نوع اشتراک/مصرف
      * @param meterNumber        شماره/سریال کنتور
-     * @param fileNumber         شماره پرونده
+     * @param fileNumber         شمارنده پرونده
      * @param city               شهر
-     * @param capacity           ظرفیت اشتراک (مثلاً ۲۵ آمپر یا ۱۰ متر مکعب)
+     * @param capacity           ظرفیت اشتراک مثلا 25 آمپر یا 10 متر مکعب
      * @param previousReadDate   تاریخ قرائت قبلی
      * @param currentReadDate    تاریخ قرائت فعلی
-     * @param currentConsumption مصرف دوره‌ی جاری
+     * @param currentConsumption مصرف دوره جاری
      * @param previousNumber     رقم قبلی کنتور
      * @param currentNumber      رقم فعلی کنتور
      */
@@ -61,28 +74,11 @@ public final class PowerBillInfoService {
     }
 
     /**
-     * ساختار data در پاسخ قبض برق با جزئیات
+     * وضعیت پرداخت قبض برق به‌همراه مشخصات مشترک
      *
-     * @param info   مشخصات اشتراک (ممکن است null باشد)
-     * @param print  متن چاپی قبض
-     * @param amount مبلغ
-     * @param billID شناسه قبض
-     * @param payID  شناسه پرداخت
-     * @param date   تاریخ
-     */
-    public record PowerBillInfoData(
-            BillInfo info,
-            String print,
-            long amount,
-            String billID,
-            String payID,
-            String date) {
-    }
-
-    /**
      * @param billID         شناسه قبض
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PowerBillInfoData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().amount()
      */
     public static ApiResult<PowerBillInfoData> post(String billID, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -91,8 +87,13 @@ public final class PowerBillInfoService {
         return ApiIrClient.send(URL, body, PowerBillInfoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param billID شناسه قبض
+     * @return نتیجه در data()، مثل data().amount()
+     */
     public static ApiResult<PowerBillInfoData> post(String billID) {
-        return post(billID, defaultTimeout());
+        return post(billID, ApiIrConfig.timeoutSeconds);
     }
 }

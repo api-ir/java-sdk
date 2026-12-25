@@ -4,11 +4,9 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-
 import ir.api.sdk.ApiIrClient;
 import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
@@ -17,10 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * استعلام اطلاعات آگهی‌های منتشرشده در روزنامه‌های رسمی و محلی شرکت‌ها؛
- * برای بررسی صحت آگهی‌ها، اطلاع‌رسانی قانونی و پیگیری موضوعات مرتبط با کسب‌وکارها.
- */
+/** استعلام آگهی‌های منتشرشده‌ی شرکت در روزنامه‌های رسمی */
 public final class CompanyNewspapersService {
 
     private static final String URL = "https://s.api.ir/api/sw1/CompanyNewspapers";
@@ -28,13 +23,8 @@ public final class CompanyNewspapersService {
     private CompanyNewspapersService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * یک آگهی روزنامه رسمی (هر عضو لیست data)
+     * نتیجه‌ی استعلام اگهی های روزنامه رسمی
      *
      * @param newsID          شناسه
      * @param title           عنوان
@@ -63,9 +53,11 @@ public final class CompanyNewspapersService {
     }
 
     /**
+     * استعلام آگهی‌های منتشرشده‌ی شرکت در روزنامه‌های رسمی
+     *
      * @param nationalID     شناسه ملی شرکت
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data لیستی از {@link CompanyNewspaper} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return فهرست نتیجه در data()
      */
     public static ApiResult<List<CompanyNewspaper>> post(String nationalID, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -74,8 +66,13 @@ public final class CompanyNewspapersService {
         return ApiIrClient.send(URL, body, new TypeReference<List<CompanyNewspaper>>() { }, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalID شناسه ملی شرکت
+     * @return فهرست نتیجه در data()
+     */
     public static ApiResult<List<CompanyNewspaper>> post(String nationalID) {
-        return post(nationalID, defaultTimeout());
+        return post(nationalID, ApiIrConfig.timeoutSeconds);
     }
 }

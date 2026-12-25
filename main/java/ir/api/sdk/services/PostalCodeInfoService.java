@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام آدرس دقیق یک کد پستی از پست. */
+/** استعلام آدرس دقیق یک کد پستی از پست */
 public final class PostalCodeInfoService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PostalCodeInfo";
@@ -22,13 +21,8 @@ public final class PostalCodeInfoService {
     private PostalCodeInfoService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام کدپستی
+     * نتیجه‌ی سرویس استعلام کدپستی
      *
      * @param province     استان
      * @param city         شهر
@@ -59,9 +53,11 @@ public final class PostalCodeInfoService {
     }
 
     /**
-     * @param postalCode     کد پستی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PostalCodeInfoData} است
+     * استعلام آدرس دقیق یک کد پستی از پست
+     *
+     * @param postalCode     کد پستی ۱۰ رقمی
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().address()
      */
     public static ApiResult<PostalCodeInfoData> post(String postalCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -70,8 +66,13 @@ public final class PostalCodeInfoService {
         return ApiIrClient.send(URL, body, PostalCodeInfoData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param postalCode کد پستی ۱۰ رقمی
+     * @return نتیجه در data()، مثل data().address()
+     */
     public static ApiResult<PostalCodeInfoData> post(String postalCode) {
-        return post(postalCode, defaultTimeout());
+        return post(postalCode, ApiIrConfig.timeoutSeconds);
     }
 }

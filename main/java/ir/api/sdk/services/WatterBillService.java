@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,10 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * بررسی وضعیت پرداخت قبوض آب مشترکین و اطلاعات بدهی‌ها و پرداخت‌ها.
- * نام کلاس دقیقاً مطابق املای مسیر OpenAPI ({@code WatterBill}) است.
- */
+/** بررسی وضعیت پرداخت و بدهی قبض آب */
 public final class WatterBillService {
 
     private static final String URL = "https://s.api.ir/api/sw1/WatterBill";
@@ -25,13 +21,8 @@ public final class WatterBillService {
     private WatterBillService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ قبض آب
+     * نتیجه‌ی وب سرویس قبض آب
      *
      * @param amount مبلغ
      * @param billID شناسه قبض
@@ -46,9 +37,11 @@ public final class WatterBillService {
     }
 
     /**
+     * بررسی وضعیت پرداخت و بدهی قبض آب
+     *
      * @param billID         شناسه قبض
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link WatterBillData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().amount()
      */
     public static ApiResult<WatterBillData> post(String billID, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -57,8 +50,13 @@ public final class WatterBillService {
         return ApiIrClient.send(URL, body, WatterBillData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param billID شناسه قبض
+     * @return نتیجه در data()، مثل data().amount()
+     */
     public static ApiResult<WatterBillData> post(String billID) {
-        return post(billID, defaultTimeout());
+        return post(billID, ApiIrConfig.timeoutSeconds);
     }
 }

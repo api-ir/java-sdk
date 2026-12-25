@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** استعلام وضعیت نماد اعتماد الکترونیکی (اینماد) یک وب‌سایت. */
+/** استعلام وضعیت نماد اعتماد الکترونیکی یک وب‌سایت */
 public final class EnamadService {
 
     private static final String URL = "https://s.api.ir/api/sw1/Enamad";
@@ -22,21 +21,16 @@ public final class EnamadService {
     private EnamadService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * ساختار data در پاسخ استعلام اینماد
+     * نتیجه‌ی استعلام دارنده اینماد
      *
-     * @param domain   نام دامنه
-     * @param title    عنوان
-     * @param province استان
-     * @param city     شهر
-     * @param star     تعداد ستاره
-     * @param addDate  تاریخ ثبت
-     * @param expDate  تاریخ انقضا
+     * @param domain   domain
+     * @param title    title
+     * @param province province
+     * @param city     city
+     * @param star     star
+     * @param addDate  addDate
+     * @param expDate  expDate
      */
     public record EnamadData(
             String domain,
@@ -49,9 +43,11 @@ public final class EnamadService {
     }
 
     /**
+     * استعلام وضعیت نماد اعتماد الکترونیکی یک وب‌سایت
+     *
      * @param domain         نام دامنه
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link EnamadData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().title()
      */
     public static ApiResult<EnamadData> post(String domain, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -60,8 +56,13 @@ public final class EnamadService {
         return ApiIrClient.send(URL, body, EnamadData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param domain نام دامنه
+     * @return نتیجه در data()، مثل data().title()
+     */
     public static ApiResult<EnamadData> post(String domain) {
-        return post(domain, defaultTimeout());
+        return post(domain, ApiIrConfig.timeoutSeconds);
     }
 }

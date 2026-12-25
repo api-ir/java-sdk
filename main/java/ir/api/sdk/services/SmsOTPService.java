@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,33 +13,24 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * ارسال کد یا رمز پیامکی به تمامی شماره‌ها بدون نیاز به خط خدماتی یا پنل پیامکی؛
- * ارسال از بهترین و سریع‌ترین شبکه‌ی پیامکی با خط ۸ رقمی رند.
- */
+/** ارسال کد یا رمز یک‌بارمصرف پیامکی به تمامی شماره‌ها */
 public final class SmsOTPService {
 
     private static final String URL = "https://s.api.ir/api/sw1/SmsOTP";
 
-    /** قالب پیش‌فرض پیامک طبق OpenAPI: کد ورود=1 */
-    private static final int DEFAULT_TEMPLATE = 1;
-
     private SmsOTPService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — پیامک کوتاه OTP، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * @param code           کد یا OTP
-     * @param mobile         موبایل به فرمت 09121112222
-     * @param template       قالب پیامک: کد=0 کد ورود=1 کد تایید=2 رمز=3 رمز ورود=4
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع Boolean است
+     * ارسال کد یا رمز یک‌بارمصرف پیامکی به تمامی شماره‌ها
+     *
+     * @param code           کد یا رمز
+     * @param mobile         شماره موبایل با قالب 09120001111
+     * @param template       قالب پیامک؛ مقدارها در نکته آمده است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return مقدار data() برابر true یعنی ارسال شد
      */
-    public static ApiResult<Boolean> post(String code, String mobile, int template, int timeoutSeconds) {
+    public static ApiResult<Boolean> post(String code, String mobile, Integer template, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("code", code);
         body.put("mobile", mobile);
@@ -49,13 +39,26 @@ public final class SmsOTPService {
         return ApiIrClient.send(URL, body, Boolean.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
-    public static ApiResult<Boolean> post(String code, String mobile, int template) {
-        return post(code, mobile, template, defaultTimeout());
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param code     کد یا رمز
+     * @param mobile   شماره موبایل با قالب 09120001111
+     * @param template قالب پیامک؛ مقدارها در نکته آمده است
+     * @return مقدار data() برابر true یعنی ارسال شد
+     */
+    public static ApiResult<Boolean> post(String code, String mobile, Integer template) {
+        return post(code, mobile, template, ApiIrConfig.timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با قالب پیش‌فرض (کد ورود=1) */
+    /**
+     * نسخه‌ی کوتاه بدون ورودی‌های اختیاری
+     *
+     * @param code   کد یا رمز
+     * @param mobile شماره موبایل با قالب 09120001111
+     * @return مقدار data() برابر true یعنی ارسال شد
+     */
     public static ApiResult<Boolean> post(String code, String mobile) {
-        return post(code, mobile, DEFAULT_TEMPLATE);
+        return post(code, mobile, null);
     }
 }

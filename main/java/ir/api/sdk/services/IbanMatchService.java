@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -14,7 +13,7 @@ import ir.api.sdk.ApiResult;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** با استعلام تطبیق کد ملی با شبا مطمئن شوید که شبای دریافتی متعلق به کد ملی مشتری است. */
+/** اطمینان از تعلق شماره شبا به کد ملی مشتری */
 public final class IbanMatchService {
 
     private static final String URL = "https://s.api.ir/api/sw1/IbanMatch";
@@ -22,20 +21,16 @@ public final class IbanMatchService {
     private IbanMatchService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
+     * اطمینان از تعلق شماره شبا به کد ملی مشتری
+     *
      * @param nationalCode   کد ملی
-     * @param birthDate      تاریخ تولد به فرمت 1370/1/1
-     * @param iban           شماره شبا ۲۶ رقمی به فرمت IR000000000000000000000000
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع Boolean است (true یعنی تطابق دارد)
+     * @param birthDate      تاریخ تولد شمسی با قالب 1370/1/1
+     * @param iban           شماره شبا ۲۶ نویسه‌ای با پیشوند IR
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return مقدار data() برابر true یعنی تطابق دارد
      */
-    public static ApiResult<Boolean> post(
-            String nationalCode, String birthDate, String iban, int timeoutSeconds) {
+    public static ApiResult<Boolean> post(String nationalCode, String birthDate, String iban, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("nationalCode", nationalCode);
         body.put("birthDate", birthDate);
@@ -44,8 +39,15 @@ public final class IbanMatchService {
         return ApiIrClient.send(URL, body, Boolean.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param birthDate    تاریخ تولد شمسی با قالب 1370/1/1
+     * @param iban         شماره شبا ۲۶ نویسه‌ای با پیشوند IR
+     * @return مقدار data() برابر true یعنی تطابق دارد
+     */
     public static ApiResult<Boolean> post(String nationalCode, String birthDate, String iban) {
-        return post(nationalCode, birthDate, iban, defaultTimeout());
+        return post(nationalCode, birthDate, iban, ApiIrConfig.timeoutSeconds);
     }
 }

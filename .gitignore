@@ -1,0 +1,23 @@
+# خروجی build
+target/
+out/
+*.class
+*.jar
+
+# فایل‌هایی که ممکن است کلید در آن‌ها باشد
+.env
+.env.*
+application-local.properties
+
+# گزارش‌ها
+*.log
+
+# سیستم‌عامل و ویرایشگر
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db

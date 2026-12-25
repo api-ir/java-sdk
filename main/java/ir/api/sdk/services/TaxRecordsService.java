@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** استعلام پرونده یا پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص حقیقی یا حقوقی. */
+/** استعلام پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص حقیقی و حقوقی */
 public final class TaxRecordsService {
 
     private static final String URL = "https://s.api.ir/api/sw1/TaxRecords";
@@ -23,18 +22,21 @@ public final class TaxRecordsService {
     private TaxRecordsService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
+    /**
+     * نتیجه‌ی استعلام پرونده ها مالیاتی
+     *
+     * @param records لیست پرونده ها
+     */
+    public record TaxRecordsData(List<TaxRecord> records) {
     }
 
     /**
-     * یک پرونده‌ی مالیاتی
+     * بخشی از نتیجه: TaxRecord
      *
      * @param name               نام پرونده
      * @param economicCode       کد اقتصادی
-     * @param registrationStatus وضعیت ثبت‌نام
-     * @param registrationStep   گام ثبت‌نام
+     * @param registrationStatus وضعیت ثبت نام
+     * @param registrationStep   گام ثبت نام
      */
     public record TaxRecord(
             String name,
@@ -44,17 +46,11 @@ public final class TaxRecordsService {
     }
 
     /**
-     * ساختار data در پاسخ استعلام پرونده‌های مالیاتی
+     * استعلام پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص حقیقی و حقوقی
      *
-     * @param records لیست پرونده‌ها
-     */
-    public record TaxRecordsData(List<TaxRecord> records) {
-    }
-
-    /**
-     * @param inquiryCode    شماره ملی حقیقی / شناسه ملی حقوقی / شماره فراگیر / شماره رهگیری / شماره اقتصادی
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link TaxRecordsData} است
+     * @param inquiryCode    شماره ملی، شناسه ملی، شماره فراگیر، شماره رهگیری یا شماره اقتصادی
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().records()
      */
     public static ApiResult<TaxRecordsData> post(String inquiryCode, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -63,8 +59,13 @@ public final class TaxRecordsService {
         return ApiIrClient.send(URL, body, TaxRecordsData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param inquiryCode شماره ملی، شناسه ملی، شماره فراگیر، شماره رهگیری یا شماره اقتصادی
+     * @return نتیجه در data()، مثل data().records()
+     */
     public static ApiResult<TaxRecordsData> post(String inquiryCode) {
-        return post(inquiryCode, defaultTimeout());
+        return post(inquiryCode, ApiIrConfig.timeoutSeconds);
     }
 }

@@ -14,39 +14,39 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
-import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
-import java.time.Duration;
-
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
-/**
- * هسته‌ی SDK: ارسال درخواست POST با بدنه‌ی JSON و تبدیل پاسخ به {@link ApiResult}.
- *
- * <p>هیچ متدی از این کلاس استثنا پرتاب نمی‌کند؛ هر خطایی (اتصال، مهلت پاسخ،
- * JSON نامعتبر) به {@code ApiResult} با {@code success == false} تبدیل می‌شود.</p>
- */
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.SecureRandom;
+import java.security.cert.X509Certificate;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+
+/** هسته‌ی ارسال درخواست؛ همه‌ی سرویس‌ها از متد send همین کلاس استفاده می‌کنند */
 public final class ApiIrClient {
 
-    // هیچ timeout ثابتی اینجا نیست؛ مهلت فقط از سرویس می‌آید و روی HttpRequest.timeout اعمال می‌شود
+    // مقدار Timeout در متد send کنترل می‌شود، نه اینجا
     private static final HttpClient HTTP = HttpClient.newHttpClient();
 
-    // FAIL_ON_UNKNOWN_PROPERTIES = false: افزوده شدن فیلد جدید به سرویس، کد قدیمی را نمی‌شکند
-    // NON_NULL: پارامتر اختیاری که مقدار null دارد اصلاً در بدنه‌ی درخواست ارسال نمی‌شود
     private static final ObjectMapper MAPPER = new ObjectMapper()
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+            .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
 
-    /** پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد */
+    /** پیام پیش‌فرض خطا پیش از دریافت پاسخ سرور */
     private static final String DEFAULT_MESSAGE = "درخواست ناموفق بود.";
+
+    /** پیام کلیدی که قابل قرار گرفتن در هدر نیست؛ مقدار کلید در پیام نمی‌آید */
+    private static final String INVALID_TOKEN_MESSAGE =
+            "کلید قالب درستی ندارد؛ آن را دوباره از پنل https://p.api.ir کپی کنید.";
 
     /** نمونه‌ی بدون اعتبارسنجی SSL — فقط یک بار و فقط اگر sslVerify خاموش باشد ساخته می‌شود */
     private static volatile HttpClient insecureHttp;
@@ -55,100 +55,109 @@ public final class ApiIrClient {
     }
 
     /**
-     * ارسال درخواست به وب‌سرویس‌های api.ir
+     * ارسال درخواست POST
      *
+     * @param <T>      نوع نتیجه‌ی سرویس
      * @param url      آدرس کامل و ثابت سرویس
      * @param body     بدنه‌ی درخواست
-     * @param dataType نوع فیلد data در پاسخ
-     * @param timeout  مهلت پاسخ به ثانیه — از سرویس می‌آید (پیش‌فرض همان سرویس یا مقدار کاربر)
-     * @param <T>      نوع فیلد data
-     * @return نتیجه‌ی فراخوانی؛ هرگز null نیست
+     * @param dataType نوع فیلد data
+     * @param timeout  مقدار Timeout به ثانیه
+     * @return نتیجه‌ی فراخوانی؛ در هر شرایطی یک ApiResult کامل
      */
     public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType, int timeout) {
         return send(url, body, MAPPER.constructType(dataType), timeout);
     }
 
     /**
-     * ارسال درخواست برای سرویس‌هایی که data آن‌ها نوع جنریک دارد (مثلاً {@code List<…>}).
+     * ارسال درخواست POST برای سرویسی که data آن لیست است
      *
+     * @param <T>      نوع نتیجه‌ی سرویس
      * @param url      آدرس کامل و ثابت سرویس
      * @param body     بدنه‌ی درخواست
-     * @param dataType نوع فیلد data در پاسخ، مثلاً {@code new TypeReference<List<Item>>() {}}
-     * @param timeout  مهلت پاسخ به ثانیه
-     * @param <T>      نوع فیلد data
-     * @return نتیجه‌ی فراخوانی؛ هرگز null نیست
+     * @param dataType نوع فیلد data، مثل {@code new TypeReference<List<Item>>() { }}
+     * @param timeout  مقدار Timeout به ثانیه
+     * @return نتیجه‌ی فراخوانی؛ در هر شرایطی یک ApiResult کامل
      */
     public static <T> ApiResult<T> send(String url, Object body, TypeReference<T> dataType, int timeout) {
         return send(url, body, MAPPER.getTypeFactory().constructType(dataType), timeout);
     }
 
-    /** نسخه‌ی کوتاه با مهلت سراسری */
-    public static <T> ApiResult<T> send(String url, Object body, Class<T> dataType) {
-        return send(url, body, dataType, ApiIrConfig.timeoutSeconds);
-    }
-
-    /**
-     * متد هسته — تنها جایی که درخواست HTTP ارسال و پاسخ تبدیل می‌شود.
-     * الگوی اجباری: result → try → catch → return
-     */
+    /** تنها محل ارسال درخواست و مدیریت استثنا */
     private static <T> ApiResult<T> send(String url, Object body, JavaType dataType, int timeout) {
         // ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
         ApiResult<T> result = ApiResult.fail(DEFAULT_MESSAGE);
 
         try {
-            // ۲) ارتباط با سرور
-            String json = MAPPER.writeValueAsString(body);
+            // مقدار نامعتبر پیش از ارسال رد می‌شود تا درخواستی به سرور نرسد
+            if (timeout <= 0) {
+                throw new IllegalArgumentException("مقدار Timeout باید بزرگ‌تر از صفر باشد.");
+            }
 
+            // ۲) ارتباط با سرور
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .timeout(Duration.ofSeconds(timeout))
-                    .header("Content-Type", "application/json")
                     .header("Accept", "application/json")
-                    .header("Authorization", "Bearer " + ApiIrConfig.token)
-                    .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
+                    .header("Content-Type", "application/json")
+                    .header("Authorization", "Bearer " + token())
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                            MAPPER.writeValueAsString(body), StandardCharsets.UTF_8))
                     .build();
 
-            HttpResponse<String> response = client().send(
+            CompletableFuture<HttpResponse<String>> reply = client().sendAsync(
                     request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 
-            // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
+            // مقدار Timeout کل پاسخ را پوشش می‌دهد؛ با پایان آن، خود درخواست هم لغو می‌شود
+            HttpResponse<String> response = reply.copy().completeOnTimeout(null, timeout, TimeUnit.SECONDS).get();
+            if (response == null) {
+                reply.cancel(true);
+                throw new HttpTimeoutException("پاسخ سرور در زمان تعیین‌شده نرسید.");
+            }
+
+            // پاسخ سرور، با هر کد HTTP، با همان نام و مقدار OpenAPI برمی‌گردد
             // JSON نامعتبر یا خارج از قالب → استثنا → catch
             JsonNode root = MAPPER.readTree(response.body());
-
-            if (root == null || !root.isObject()) {
+            if (root == null || !root.has("success")) {
                 throw new IllegalStateException("پاسخ سرور قالب استاندارد ندارد.");
             }
 
             boolean success = root.path("success").asBoolean(false);
             int code = root.path("code").asInt(0);
-            String message = root.path("message").isTextual() ? root.get("message").asText() : null;
+            String message = root.hasNonNull("message") ? root.get("message").asText() : null;
 
-            // کاربر هرگز نباید خطای بی‌پیام ببیند
-            if (!success && (message == null || message.isBlank())) {
-                message = DEFAULT_MESSAGE;
-            }
-
-            JsonNode dataNode = root.get("data");
-            T data = (dataNode == null || dataNode.isNull())
-                    ? null
-                    : MAPPER.treeToValue(dataNode, dataType);
+            // نوع data در OpenAPI فقط برای پاسخ موفق تعریف شده است
+            T data = success ? MAPPER.readerFor(dataType).readValue(root.path("data")) : null;
 
             // پر کردن result — آخرین دستور داخل try
             result = new ApiResult<>(success, code, message, data);
 
         } catch (Exception e) {
-            // ۳) هر خطایی (اتصال، مهلت پاسخ، قطع شدن، JSON نامعتبر) — فقط message پر می‌شود
+            // ۳) هر خطایی (اتصال، Timeout، قطع شدن، JSON نامعتبر) — فقط message پر می‌شود
             if (e instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
 
-            String text = e.getMessage();
+            // خطای ارتباط داخل ExecutionException می‌آید
+            Throwable cause = e instanceof ExecutionException && e.getCause() != null ? e.getCause() : e;
+            String error = cause.getMessage();
             result = result.withMessage(
-                    text == null || text.isBlank() ? e.getClass().getSimpleName() : text);
+                    error == null || error.isBlank() ? cause.getClass().getSimpleName() : error);
         }
 
         // ۴) تنها نقطه‌ی بازگشت
         return result;
+    }
+
+    /**
+     * کلید آماده‌ی ارسال: فاصله و خط جدید ابتدا و انتهای آن حذف می‌شود.
+     * کلید با نویسه‌ی غیرمجاز پیش از ساخت هدر رد می‌شود، چون متن خطای جاوا مقدار هدر را در بر دارد.
+     */
+    private static String token() {
+        String token = ApiIrConfig.token == null ? "" : ApiIrConfig.token.strip();
+
+        if (!token.matches("[ -~]*")) {
+            throw new IllegalStateException(INVALID_TOKEN_MESSAGE);
+        }
+        return token;
     }
 
     /**
@@ -178,27 +187,14 @@ public final class ApiIrClient {
         return local;
     }
 
-    /**
-     * ساخت HttpClient با TrustManager ای که هر گواهی را می‌پذیرد.
-     * این try/catch تنها استثنای مجاز از قانون «try/catch فقط در send» است،
-     * چون خارج از مسیر درخواست است و هیچ‌وقت نتیجه‌ی سرویس را تغییر نمی‌دهد.
-     */
+    /** ساخت HttpClient با TrustManager ای که هر گواهی را می‌پذیرد */
     private static HttpClient buildInsecureClient() {
         try {
             TrustManager[] trustAll = {
                 new X509TrustManager() {
-                    @Override
-                    public X509Certificate[] getAcceptedIssuers() {
-                        return new X509Certificate[0];
-                    }
-
-                    @Override
-                    public void checkClientTrusted(X509Certificate[] certs, String authType) {
-                    }
-
-                    @Override
-                    public void checkServerTrusted(X509Certificate[] certs, String authType) {
-                    }
+                    public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }
+                    public void checkClientTrusted(X509Certificate[] certs, String authType) { }
+                    public void checkServerTrusted(X509Certificate[] certs, String authType) { }
                 }
             };
 

@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,10 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * فهرست افرادی که طبق روزنامه رسمی در یک شرکت یا سازمان حق امضا دارند؛
- * تایید قراردادها و امضای اسناد تنها توسط امضادار معتبر است.
- */
+/** فهرست صاحبان حق امضای شرکت طبق روزنامه رسمی */
 public final class CompanySignatoriesService {
 
     private static final String URL = "https://s.api.ir/api/sw1/CompanySignatories";
@@ -26,17 +22,46 @@ public final class CompanySignatoriesService {
     private CompanySignatoriesService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
+    /**
+     * نتیجه‌ی استعلام صاحبین حق امضا شرکت‌ها
+     *
+     * @param allowedTopics     موضوعات مجاز
+     * @param signholders       صاحبان امضای مجاز اجباری و معمولی
+     * @param signatureFullText متن کامل اگهی
+     * @param newspaperDate     تاریخ روزنامه
+     * @param newsletterDate    تاریخ نامه
+     * @param title             نام شرکت
+     * @param boardMembers      لیست اعضا سهام داران
+     */
+    public record CompanySignatoriesData(
+            String allowedTopics,
+            Signholders signholders,
+            String signatureFullText,
+            String newspaperDate,
+            String newsletterDate,
+            String title,
+            List<SignatoryMember> boardMembers) {
     }
 
     /**
-     * امضای تعهدآور
+     * بخشی از نتیجه: Signholders
+     *
+     * @param obligatorySignature          obligatorySignature
+     * @param normalSignature              normalSignature
+     * @param obligatoryAndNormalSignature obligatoryAndNormalSignature
+     */
+    public record Signholders(
+            List<ObligatorySignature> obligatorySignature,
+            List<NormalSignature> normalSignature,
+            List<ObligatoryAndNormalSignature> obligatoryAndNormalSignature) {
+    }
+
+    /**
+     * بخشی از نتیجه: ObligatorySignature
      *
      * @param name             نام فرد یا شرکت
      * @param title            سمت
-     * @param obligatoryStatus وضعیت امضای تعهدآور
+     * @param obligatoryStatus obligatoryStatus
      * @param personID         شناسه ملی یا کد ملی
      */
     public record ObligatorySignature(
@@ -47,11 +72,11 @@ public final class CompanySignatoriesService {
     }
 
     /**
-     * امضای عادی
+     * بخشی از نتیجه: NormalSignature
      *
      * @param name         نام فرد یا شرکت
      * @param title        سمت
-     * @param normalStatus وضعیت امضای عادی
+     * @param normalStatus normalStatus
      * @param personID     شناسه ملی یا کد ملی
      */
     public record NormalSignature(
@@ -62,57 +87,17 @@ public final class CompanySignatoriesService {
     }
 
     /**
-     * امضای تعهدآور و عادی
+     * بخشی از نتیجه: ObligatoryAndNormalSignature
      *
      * @param name     نام فرد یا شرکت
      * @param title    سمت
      * @param personID شناسه ملی یا کد ملی
      */
-    public record ObligatoryAndNormalSignature(
-            String name,
-            String title,
-            String personID) {
+    public record ObligatoryAndNormalSignature(String name, String title, String personID) {
     }
 
     /**
-     * دارندگان حق امضا
-     *
-     * @param obligatorySignature          امضاهای تعهدآور
-     * @param normalSignature              امضاهای عادی
-     * @param obligatoryAndNormalSignature امضاهای تعهدآور و عادی
-     */
-    public record Signholders(
-            List<ObligatorySignature> obligatorySignature,
-            List<NormalSignature> normalSignature,
-            List<ObligatoryAndNormalSignature> obligatoryAndNormalSignature) {
-    }
-
-    /**
-     * شخص
-     *
-     * @param title        نام
-     * @param nationalCode کد ملی
-     */
-    public record Person(
-            String title,
-            String nationalCode) {
-    }
-
-    /**
-     * سمت
-     *
-     * @param title      عنوان کامل سمت
-     * @param firstRole  سمت اول
-     * @param secondRole سمت دوم
-     */
-    public record Position(
-            String title,
-            String firstRole,
-            String secondRole) {
-    }
-
-    /**
-     * عضو هیئت مدیره / سهامدار
+     * بخشی از نتیجه: SignatoryMember
      *
      * @param startDate تاریخ آغاز
      * @param endDate   تا تاریخ
@@ -129,30 +114,30 @@ public final class CompanySignatoriesService {
     }
 
     /**
-     * ساختار data در پاسخ استعلام صاحبین حق امضا
+     * بخشی از نتیجه: Person
      *
-     * @param allowedTopics     موضوعات مجاز
-     * @param signholders       دارندگان حق امضا
-     * @param signatureFullText متن کامل آگهی
-     * @param newspaperDate     تاریخ روزنامه
-     * @param newsletterDate    تاریخ نامه
-     * @param title             نام شرکت
-     * @param boardMembers      لیست اعضا و سهامداران
+     * @param title        title
+     * @param nationalCode کد ملی
      */
-    public record CompanySignatoriesData(
-            String allowedTopics,
-            Signholders signholders,
-            String signatureFullText,
-            String newspaperDate,
-            String newsletterDate,
-            String title,
-            List<SignatoryMember> boardMembers) {
+    public record Person(String title, String nationalCode) {
     }
 
     /**
+     * بخشی از نتیجه: Position
+     *
+     * @param title      title
+     * @param firstRole  firstRole
+     * @param secondRole secondRole
+     */
+    public record Position(String title, String firstRole, String secondRole) {
+    }
+
+    /**
+     * فهرست صاحبان حق امضای شرکت طبق روزنامه رسمی
+     *
      * @param nationalID     شناسه ملی شرکت
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link CompanySignatoriesData} است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().title()
      */
     public static ApiResult<CompanySignatoriesData> post(String nationalID, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -161,8 +146,13 @@ public final class CompanySignatoriesService {
         return ApiIrClient.send(URL, body, CompanySignatoriesData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalID شناسه ملی شرکت
+     * @return نتیجه در data()، مثل data().title()
+     */
     public static ApiResult<CompanySignatoriesData> post(String nationalID) {
-        return post(nationalID, defaultTimeout());
+        return post(nationalID, ApiIrConfig.timeoutSeconds);
     }
 }

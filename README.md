@@ -1,12 +1,30 @@
-# API.IR Java SDK
+<div dir="rtl">
 
-SDK رسمی جاوا برای وب‌سرویس‌های **api.ir** — جاوا ۱۷+، `java.net.http.HttpClient` بومی، متدهای `static`، بدون فریمورک و با تنها یک وابستگی (Jackson).
+# کیت توسعه‌ی رسمی Java برای api.ir
+
+با این SDK وب‌سرویس‌های api.ir را در هر پروژه‌ی سمت سرور Java، مثل Spring Boot یا Jakarta EE، فراخوانی کنید. تنها وابستگی آن Jackson است.
+
+نسخه‌ی `1.0.0`
+
+**فهرست مطالب**
+
+1. [معرفی api.ir](#۱-معرفی-apiir)
+2. [ثبت‌نام و دریافت کلید](#۲-ثبتنام-و-دریافت-کلید)
+3. [شروع سریع](#۳-شروع-سریع)
+4. [قرارداد خروجی](#۴-قرارداد-خروجی)
+5. [فهرست کامل وب‌سرویس‌ها](#۵-فهرست-کامل-وبسرویسها)
+6. [راهنمای هر سرویس](#۶-راهنمای-هر-سرویس)
+7. [سناریوهای پرکاربرد](#۷-سناریوهای-پرکاربرد)
+8. [بررسی اتصال و کلید](#۸-بررسی-اتصال-و-کلید)
+9. [مدیریت خطا](#۹-مدیریت-خطا)
+10. [نکات امنیتی و عملیاتی](#۱۰-نکات-امنیتی-و-عملیاتی)
+11. [پشتیبانی و منابع](#۱۱-پشتیبانی-و-منابع)
 
 ---
 
 ## ۱. معرفی api.ir
 
-**api.ir** یک **پلتفرم جامع ارائه وب‌سرویس** است که وب سرویس های متعددی با **استاندارد واحد** و **پایداری بالا** از طریق **یک کلید یکپارچه** در اختیار شما می‌گذارد.
+پلتفرم ابری **api.ir** وب‌سرویس‌های **احراز هویت، استعلام هویتی و بانکی، کد تایید (OTP) و پیامک** را یکجا و با **یک کلید یکپارچه** در اختیار کسب‌وکار شما می‌گذارد. همه‌ی سرویس‌ها **ساختار RESTful یکسان** دارند؛ یک بار متصل می‌شوید و هر قابلیت تازه را با چند خط کد به نرم‌افزارتان اضافه می‌کنید. با **پایداری بالای ۹۹.۹٪**، زیرساختی مطمئن برای رشد کسب‌وکارتان دارید. همین امروز بدون هزینه‌ی اولیه شروع کنید و فقط به اندازه‌ی مصرف بپردازید.
 
 ### ویژگی‌های کلیدی
 
@@ -26,1633 +44,3504 @@ SDK رسمی جاوا برای وب‌سرویس‌های **api.ir** — جاو�
 
 ## ۲. ثبت‌نام و دریافت کلید
 
-1. **ثبت‌نام**: ساخت حساب کاربری در `https://p.api.ir` — رایگان و **بدون هزینه‌ی اولیه**.
-2. **ساخت کلید**: ورود به پنل `https://p.api.ir` و ساخت کلید API؛ هر حساب **۵ کلید رایگان** و اتصال **۵ نرم‌افزار یا پلتفرم** دارد؛ کلید **آنی و لحظه‌ای** فعال می‌شود؛ **مدیریت IP و محدودیت برای هر کلید** از همان پنل انجام می‌شود.
-3. **قرار دادن کلید در SDK**: کپی کلید و قرار دادن آن در متغیر محیطی `APIIR_TOKEN` (یا `ApiIrConfig.token`)، سپس رفتن به بخش ۳ «شروع سریع». اعتبار حساب و **لاگ همه‌ی فراخوانی‌ها** نیز در همان پنل دیده می‌شود (**پرداخت به‌ازای مصرف**).
+1. **ثبت‌نام:** در پنل کاربری `https://p.api.ir` حساب رایگان بسازید؛ هزینه‌ی اولیه ندارد.
+2. **ساخت کلید:** در همان پنل یک کلید API بسازید. هر حساب **۵ کلید رایگان** دارد، کلید **آنی** فعال می‌شود و برای هر کلید می‌توانید **محدودیت IP** تعیین کنید.
+3. **قرار دادن کلید در SDK:** کلید را کپی کنید و در متغیر محیطی `APIIR_TOKEN` قرار دهید، سپس به بخش ۳ بروید. اعتبار حساب و لاگ همه‌ی فراخوانی‌ها در همان پنل دیده می‌شود.
 
-> نکته: برای هر نرم‌افزار یک کلید مجزا بسازید و پس از تحویل پروژه کلید را حذف کنید.
+> برای هر نرم‌افزار یک کلید مجزا بسازید و پس از تحویل پروژه کلید را حذف کنید.
 
 ---
 
 ## ۳. شروع سریع
 
-پیش‌نیاز: **JDK 17+**.
+**پیش‌نیاز:** نسخه‌ی 17 به بالای JDK (پیشنهاد ما نسخه‌ی 25) و Maven
 
-1. ثبت‌نام و ساخت کلید در `https://p.api.ir` (بخش ۲).
-2. افزودن وابستگی Jackson به پروژه‌ی خود، یا کپی همین پروژه (`pom.xml` آماده است):
+1. مخزن را دریافت و در مخزن محلی Maven نصب کنید:
+
+</div>
+
+```bash
+git clone https://github.com/api-ir/java-sdk.git
+cd java-sdk
+mvn install
+```
+
+<div dir="rtl">
+
+2. وابستگی را به `pom.xml` پروژه‌ی خود اضافه کنید:
+
+</div>
 
 ```xml
 <dependency>
-    <groupId>com.fasterxml.jackson.core</groupId>
-    <artifactId>jackson-databind</artifactId>
-    <version>2.17.2</version>
+    <groupId>ir.api</groupId>
+    <artifactId>apiir-sdk</artifactId>
+    <version>1.0.0</version>
 </dependency>
 ```
 
-3. تنظیم توکن به‌صورت متغیر محیطی `APIIR_TOKEN` یا در کد: `ApiIrConfig.token = "...";`
-4. اجرای نمونه کد زیر.
+<div dir="rtl">
 
-سه تنظیم `token`، `timeoutSeconds` و `sslVerify` کنار هم در [ApiIrConfig.java](src/main/java/ir/api/sdk/ApiIrConfig.java) قرار دارند؛ `timeout` علاوه بر آن در هر فراخوانی قابل تغییر است.
+3. کلید را در متغیر محیطی `APIIR_TOKEN` قرار دهید. هر سه تنظیم در شروع برنامه از کد هم قابل تغییرند:
+
+</div>
+
+```java
+import ir.api.sdk.ApiIrConfig;
+
+ApiIrConfig.token = "YOUR_API_TOKEN";
+ApiIrConfig.timeoutSeconds = 90;
+ApiIrConfig.sslVerify = true;
+```
+
+<div dir="rtl">
+
+4. نمونه‌ی زیر را داخل یک متد اجرا کنید.
 
 ### نمونه کد شروع سریع
 
+این نمونه بررسی می‌کند که کد ملی و شماره موبایل متعلق به یک نفر باشند:
+
+</div>
+
 ```java
-import ir.api.sdk.ApiResult;
 import ir.api.sdk.services.ShahkarService;
 
-public class Main {
-    public static void main(String[] args) {
-        ApiResult<Boolean> result = ShahkarService.post("0010007700", "09120000000");
-        if (!result.success()) {
-            System.out.println("خطا: " + result.message() + " (code: " + result.code() + ")");
-            return;
-        }
-        System.out.println(Boolean.TRUE.equals(result.data()) ? "تطابق دارد" : "تطابق ندارد");
-    }
+var result = ShahkarService.post("0010007700", "09120000000", false);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
 ```
+
+<div dir="rtl">
 
 ### احراز هویت
 
-احراز هویت با استاندارد **Bearer Token** انجام می‌شود. کلید از پنل کاربری `https://p.api.ir` ساخته می‌شود (۵ کلید رایگان برای هر حساب). شما فقط `ApiIrConfig.token` را (یا متغیر محیطی `APIIR_TOKEN`) تنظیم می‌کنید و SDK آن را به‌صورت خودکار در هدر `Authorization: Bearer {token}` همه‌ی درخواست‌ها قرار می‌دهد؛ هیچ متد سرویسی پارامتر توکن ندارد.
+کلید را در پنل `https://p.api.ir` بسازید و در متغیر محیطی `APIIR_TOKEN` یا مقدار `ApiIrConfig.token` قرار دهید. SDK آن را در هدر `Authorization` همه‌ی درخواست‌ها می‌فرستد و هیچ سرویسی پارامتر کلید ندارد. کلید تنظیم‌نشده یا نامعتبر، خروجی ناموفق با کد `401` می‌دهد. کلید را فقط سمت سرور نگه دارید.
+
+### تنظیم Timeout
+
+مقدار سراسری **۹۰ ثانیه** است و با مقدار `ApiIrConfig.timeoutSeconds` در شروع برنامه تغییر می‌کند. برای تغییر آن در یک فراخوانی، آرگومان آخر متد کامل را بر حسب ثانیه بدهید:
+
+</div>
 
 ```java
-ApiIrConfig.token = System.getenv("APIIR_TOKEN"); // یا مقدار مستقیم — فقط سمت سرور
+import ir.api.sdk.services.ShahkarService;
+
+var result = ShahkarService.post("0010007700", "09120000000", false, 20);
 ```
 
-کلید نامعتبر یا تنظیم‌نشده با `success() == false` و `code() == 401` برمی‌گردد (بخش ۹). محدودیت IP برای هر کلید از همان پنل قابل تنظیم است و توکن فقط سمت سرور نگه‌داری می‌شود.
+<div dir="rtl">
 
-### مهلت پاسخ (timeout)
-
-`ApiIrConfig.timeoutSeconds` (به ثانیه، پیش‌فرض ۳۰) مهلت سراسری سرویس‌های سبک است. هر سرویس متد `defaultTimeout()` مخصوص خودش را دارد (سرویس‌های حجیم مثل احراز ویدئویی یا ارسال گروهی مقدار بزرگ‌تری دارند)، overload کوتاه از آن استفاده می‌کند و متد کامل با آرگومان آخر `timeoutSeconds` مهلت را در همان فراخوانی تغییر می‌دهد:
-
-```java
-ApiResult<Boolean> r = ShahkarService.post("0010007700", "09120000000", false, 10); // ۱۰ ثانیه فقط برای این فراخوانی
-```
-
-وقتی مهلت تمام شود، خروجی همان `ApiResult<T>` با `success() == false` و متن خطا در `message()` است و هیچ استثنایی پرتاب نمی‌شود.
+با پایان این زمان، خروجی ناموفق است و دلیل آن در <code dir="ltr">message()</code> می‌آید؛ هیچ استثنایی پرتاب نمی‌شود.
 
 ### اعتبارسنجی SSL
 
-`ApiIrConfig.sslVerify` پیش‌فرض `true` است و گواهی سرور `s.api.ir` را بررسی می‌کند. این تنظیم سراسری است، برای همه‌ی متدها یکسان اعمال می‌شود و به‌ازای هر فراخوانی قابل تغییر نیست. فقط اگر محیط داخلی شما خطای گواهی می‌دهد و **فقط به‌صورت موقت** آن را `false` کنید؛ راه‌حل درست به‌روزرسانی JDK یا افزودن گواهی به `cacerts` است.
+مقدار `ApiIrConfig.sslVerify` پیش‌فرض فعال است و برای همه‌ی سرویس‌ها یکسان اعمال می‌شود. راه‌حل درست خطای گواهی، به‌روزرسانی JDK یا فایل `cacerts` آن است.
 
-> **هشدار:** خاموش کردن `sslVerify` امنیت ارتباط را از بین می‌برد.
+> **هشدار:** خاموش کردن اعتبارسنجی SSL کلید و داده‌های شما را در معرض شنود قرار می‌دهد. فقط به‌صورت موقت و برای عیب‌یابی از آن استفاده کنید.
 
 ---
 
 ## ۴. قرارداد خروجی
 
-همه‌ی سرویس‌ها یک `ApiResult<T>` ([ApiResult.java](src/main/java/ir/api/sdk/ApiResult.java)) با چهار عضو برمی‌گردانند:
+همه‌ی سرویس‌ها در هر شرایطی نمونه‌ای از `ApiResult` با این چهار عضو برمی‌گردانند:
 
 | عضو | نوع | معنا |
 |---|---|---|
-| `success()` | `boolean` | فقط وقتی `true` است که سرویس هم `true` برگردانده باشد |
-| `code()` | `int` | فیلد `code` سرویس |
-| `message()` | `String` | پیام قابل نمایش؛ در حالت خطا هرگز `null` نیست |
-| `data()` | `T` | فیلد `data` سرویس؛ نوع آن در هر سرویس مشخص است |
+| <code dir="ltr">success()</code> | `boolean` | فقط وقتی `true` است که سرویس موفق اعلام کرده باشد |
+| <code dir="ltr">code()</code> | `int` | کد سرویس؛ پیش از دریافت پاسخ `0` |
+| <code dir="ltr">message()</code> | `String` یا `null` | پیام سرویس یا دلیل خطا؛ اگر سرویس پیامی نفرستد خالی است |
+| <code dir="ltr">data()</code> | نوع همان سرویس یا `null` | نتیجه‌ی سرویس؛ در حالت خطا خالی |
 
-> همیشه اول `success()` را بررسی کنید، سپس در صورت `null` نبودن `data()`، مقدار آن را بخوانید.
+> **همیشه اول <code dir="ltr">success()</code> را بررسی کنید، سپس در صورت `null` نبودن <code dir="ltr">data()</code>، مقدار آن را بخوانید.**
 
-الگوی استاندارد مدیریت خطا:
+الگوی استاندارد استفاده:
+
+</div>
 
 ```java
-ApiResult<IbanInfoService.IbanInfoData> result = IbanInfoService.post("IR820540102680020817909002");
+import ir.api.sdk.services.ShahkarService;
 
+var result = ShahkarService.post("0010007700", "09120000000", false);
 if (!result.success()) {
-    // نمایش پیام و توقف — هیچ تلاش مجدد خودکاری انجام ندهید
-    System.out.println(result.message() + " (code: " + result.code() + ")");
+    System.out.println(result.message());
     return;
 }
-
-if (result.data() != null) {
-    System.out.println(result.data().name() + " - " + result.data().bankName());
-}
+var data = result.data();
 ```
 
-هیچ متدی استثنا پرتاب نمی‌کند، پس `try/catch` لازم نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰، پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد؛ اگر استثنایی رخ داده باشد، متن آن در `message()` است.
+<div dir="rtl">
+
+موفق بودن یعنی درخواست پردازش شده است، نه مثبت بودن نتیجه. در سرویس‌های تطبیق، <code dir="ltr">success()</code> برابر `true` و <code dir="ltr">data()</code> برابر `false` یعنی «تطابق ندارد».
 
 ---
 
 ## ۵. فهرست کامل وب‌سرویس‌ها
 
+همه‌ی ۷۲ سرویس به ترتیب مستندات رسمی:
+
 | سرویس | نام فارسی | شرح مختصر | پیاده‌سازی |
 |---|---|---|---|
-| `Echo` | Echo | تست، دیباگ و پیاده‌سازی رایگان با ساختار یکسان با سایر سرویس‌ها | [EchoService.java](src/main/java/ir/api/sdk/services/EchoService.java) |
-| `Shahkar` | احراز هویت شاهکار | تطبیق کد ملی با شماره موبایل به‌صورت رمزشده، با پشتیبانی اشخاص حقوقی | [ShahkarService.java](src/main/java/ir/api/sdk/services/ShahkarService.java) |
-| `ShahkarLite` | احراز هویت شاهکار Lite | نسخه‌ی سبک شاهکار برای کسب‌وکارهای کوچک | [ShahkarLiteService.java](src/main/java/ir/api/sdk/services/ShahkarLiteService.java) |
-| `ShahkarPro` | احراز هویت شاهکار Pro | شاهکار با پایداری بالاتر، مناسب سازمان‌ها و کسب‌وکارهای بزرگ | [ShahkarProService.java](src/main/java/ir/api/sdk/services/ShahkarProService.java) |
-| `PersonInfo` | استعلام مشخصات هویتی | مشخصات هویتی و زنده بودن فرد از ثبت احوال | [PersonInfoService.java](src/main/java/ir/api/sdk/services/PersonInfoService.java) |
-| `PersonData` | استعلام مشخصات هویتی 2 | مشخصات هویتی و زنده بودن فرد همراه با عکس کارت ملی | [PersonDataService.java](src/main/java/ir/api/sdk/services/PersonDataService.java) |
-| `CardMatch` | تطبیق کد ملی با کارت بانکی | اطمینان از تعلق کارت بانکی به کد ملی مشتری | [CardMatchService.java](src/main/java/ir/api/sdk/services/CardMatchService.java) |
-| `CardMobileMatch` | تطبیق کارت بانکی با موبایل | اطمینان از تعلق کارت بانکی به شماره موبایل مشتری | [CardMobileMatchService.java](src/main/java/ir/api/sdk/services/CardMobileMatchService.java) |
-| `IbanMatch` | تطبیق کد ملی با شبا | اطمینان از تعلق شبا به کد ملی مشتری | [IbanMatchService.java](src/main/java/ir/api/sdk/services/IbanMatchService.java) |
-| `IbanMatchPro` | تطبیق کد ملی با شبا پرو (سیاح) | تطبیق شبا و کد ملی بدون تاریخ تولد | [IbanMatchProService.java](src/main/java/ir/api/sdk/services/IbanMatchProService.java) |
-| `Call` | وب سرویس تماس تلفنی | اعلام پیام‌های طولانی از طریق تماس تلفنی بدون بلک‌لیست | [CallService.java](src/main/java/ir/api/sdk/services/CallService.java) |
-| `CallOTP` | وب سرویس OTP تلفنی | اعلام کد یک‌بارمصرف با تماس، پشتیبان پیامک | [CallOTPService.java](src/main/java/ir/api/sdk/services/CallOTPService.java) |
-| `CallOTPalt` | وب سرویس OTP تلفنی alt | OTP تلفنی با شبکه‌ی مجزا، پشتیبان CallOTP | [CallOTPaltService.java](src/main/java/ir/api/sdk/services/CallOTPaltService.java) |
-| `SmsOTP` | وب سرویس OTP پیامکی | ارسال کد یا رمز پیامکی با خط ۸ رقمی رند | [SmsOTPService.java](src/main/java/ir/api/sdk/services/SmsOTPService.java) |
-| `SendSms` | ارسال پیامک خدماتی | ارسال انواع پیامک با خط اختصاصی و خدماتی | [SendSmsService.java](src/main/java/ir/api/sdk/services/SendSmsService.java) |
-| `VideoVerifySpeechText` | دریافت متن تصادفی ورودی احراز ویدئویی | تولید متن تصادفی برای خواندن در احراز ویدئویی | [VideoVerifySpeechTextService.java](src/main/java/ir/api/sdk/services/VideoVerifySpeechTextService.java) |
-| `VideoVerify` | احراز ویدئویی بایومتریک | تطبیق چهره، زنده‌سنجی و تطبیق گفتار از ویدئوی سلفی | [VideoVerifyService.java](src/main/java/ir/api/sdk/services/VideoVerifyService.java) |
-| `Enamad` | استعلام دارنده اینماد | استعلام وضعیت نماد اعتماد یک وب‌سایت | [EnamadService.java](src/main/java/ir/api/sdk/services/EnamadService.java) |
-| `IsHoliday` | استعلام تعطیلی امروز | تعیین تعطیل بودن امروز | [IsHolidayService.java](src/main/java/ir/api/sdk/services/IsHolidayService.java) |
-| `Wallpaper` | وب سرویس بگراند پویا برنامه | تصاویر پس‌زمینه‌ی روزانه از سراسر جهان | [WallpaperService.java](src/main/java/ir/api/sdk/services/WallpaperService.java) |
-| `IPLocation` | وب سرویس تشخیص موقعیت IP | لوکیشن یک IP | [IPLocationService.java](src/main/java/ir/api/sdk/services/IPLocationService.java) |
-| `CheckEmail` | اعتبار سنجی ایمیل | صحت آدرس و فعال بودن ایمیل | [CheckEmailService.java](src/main/java/ir/api/sdk/services/CheckEmailService.java) |
-| `IPIsIran` | وب سرویس تشخیص IP ایرانی | ایرانی بودن IP کاربر | [IPIsIranService.java](src/main/java/ir/api/sdk/services/IPIsIranService.java) |
-| `MyIP` | وب سرویس دریافت IP برنامه (کلاینت) | دریافت IP برنامه برای بررسی اتصال و محدودیت IP | [MyIPService.java](src/main/java/ir/api/sdk/services/MyIPService.java) |
-| `BankAccountInfo` | استعلام شبا با شماره حساب | دریافت شبای متعلق به یک شماره حساب | [BankAccountInfoService.java](src/main/java/ir/api/sdk/services/BankAccountInfoService.java) |
-| `BankCardInfo` | استعلام مشخصات کارت بانکی | نام دارنده، شبا و شماره حساب از شماره کارت | [BankCardInfoService.java](src/main/java/ir/api/sdk/services/BankCardInfoService.java) |
-| `CardInfo` | استعلام نام مالک کارت بانکی | نام صاحب کارت بانکی | [CardInfoService.java](src/main/java/ir/api/sdk/services/CardInfoService.java) |
-| `CardToIban` | سرویس تبدیل کارت به شبا | مشخصات شبای یک کارت بانکی | [CardToIbanService.java](src/main/java/ir/api/sdk/services/CardToIbanService.java) |
-| `IbanInfo` | استعلام نام دارنده شبا | نام شخص، نام بانک و فعال بودن شبا | [IbanInfoService.java](src/main/java/ir/api/sdk/services/IbanInfoService.java) |
-| `CompanyInfo` | استعلام شخص حقوقی | اطلاعات ثبتی شخص حقوقی با شناسه ملی | [CompanyInfoService.java](src/main/java/ir/api/sdk/services/CompanyInfoService.java) |
-| `CompanyMembers` | استعلام اعضای هیئت مدیره | اعضای هیئت مدیره و سهامداران شرکت | [CompanyMembersService.java](src/main/java/ir/api/sdk/services/CompanyMembersService.java) |
-| `CompanyNewspapers` | استعلام اگهی های روزنامه رسمی | آگهی‌های روزنامه‌ی رسمی و محلی شرکت‌ها | [CompanyNewspapersService.java](src/main/java/ir/api/sdk/services/CompanyNewspapersService.java) |
-| `CompanySignatories` | استعلام صاحبین حق امضا شرکت‌ها | فهرست دارندگان حق امضا طبق روزنامه‌ی رسمی | [CompanySignatoriesService.java](src/main/java/ir/api/sdk/services/CompanySignatoriesService.java) |
-| `TaxRecords` | استعلام پرونده ها مالیاتی | پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص | [TaxRecordsService.java](src/main/java/ir/api/sdk/services/TaxRecordsService.java) |
-| `GeoToAddress` | تبدیل لوکیشن به آدرس | استان، شهر و آدرس از مختصات جغرافیایی | [GeoToAddressService.java](src/main/java/ir/api/sdk/services/GeoToAddressService.java) |
-| `PostalCodeInfo` | سرویس استعلام کدپستی | آدرس دقیق یک کد پستی از پست | [PostalCodeInfoService.java](src/main/java/ir/api/sdk/services/PostalCodeInfoService.java) |
-| `PostalCodePro` | سرویس استعلام کدپستی نسخه Pro | آدرس دقیق کد پستی به‌همراه لوکیشن | [PostalCodeProService.java](src/main/java/ir/api/sdk/services/PostalCodeProService.java) |
-| `PostalTracking` | سرویس رهیگیری بسته پستی | وضعیت و رویدادهای مرسوله با کد رهگیری | [PostalTrackingService.java](src/main/java/ir/api/sdk/services/PostalTrackingService.java) |
-| `PostalCodeLocation` | سرویس دریافت لوکیشن با کدپستی | لوکیشن یک کد پستی | [PostalCodeLocationService.java](src/main/java/ir/api/sdk/services/PostalCodeLocationService.java) |
-| `ChatGPT` | وب سرویس Chat GPT | دسترسی به GPT نسخه ۴ | [ChatGPTService.java](src/main/java/ir/api/sdk/services/ChatGPTService.java) |
-| `TextToSpeech` | تبدیل متن به صوت با هوش مصنوعی بومی | تبدیل متن کوتاه به صوت، سازگار با اینترنت ملی | [TextToSpeechService.java](src/main/java/ir/api/sdk/services/TextToSpeechService.java) |
-| `Sana` | استعلام سامانه ثنا | داشتن یا نداشتن شماره ثنا | [SanaService.java](src/main/java/ir/api/sdk/services/SanaService.java) |
-| `UnpaidCheque` | استعلام تعداد چک برگشتی | تعداد و مبلغ چک‌های برگشتی | [UnpaidChequeService.java](src/main/java/ir/api/sdk/services/UnpaidChequeService.java) |
-| `UnpaidChequeLite` | استعلام تعداد چک برگشتی Lite | فقط تعداد چک‌های برگشتی | [UnpaidChequeLiteService.java](src/main/java/ir/api/sdk/services/UnpaidChequeLiteService.java) |
-| `UnpaidChequePro` | استعلام تعداد چک برگشتی پرو | تعداد، مبلغ و لیست چک‌های برگشتی با شعبه | [UnpaidChequeProService.java](src/main/java/ir/api/sdk/services/UnpaidChequeProService.java) |
-| `ChequeColor` | استعلام رنگ چک صیادی | وضعیت رنگی اعتبار صادرکننده‌ی چک | [ChequeColorService.java](src/main/java/ir/api/sdk/services/ChequeColorService.java) |
-| `ChequeInfo` | استعلام مشخصات چک صیادی | جزئیات چک صیادی با شناسه‌ی چک | [ChequeInfoService.java](src/main/java/ir/api/sdk/services/ChequeInfoService.java) |
-| `License` | استعلام اعتبار مجوز شغلی | اعتبار پروانه کسب شخصی یا شرکتی | [LicenseService.java](src/main/java/ir/api/sdk/services/LicenseService.java) |
-| `MedicalLicense` | استعلام اعتبار پروانه پزشکی | اعتبار پروانه‌ی پزشکی | [MedicalLicenseService.java](src/main/java/ir/api/sdk/services/MedicalLicenseService.java) |
-| `ActiveLoans` | استعلام تسهیلات فعال بانکی | تسهیلات فعال، مانده‌ی بدهی و معوقات | [ActiveLoansService.java](src/main/java/ir/api/sdk/services/ActiveLoansService.java) |
-| `PassportStatus` | استعلام وضعیت پاسپورت | اعتبار و وضعیت گذرنامه | [PassportStatusService.java](src/main/java/ir/api/sdk/services/PassportStatusService.java) |
-| `DrivingScore` | استعلام نمره منفی گواهینامه | نمرات منفی و تعداد خلافی گواهینامه | [DrivingScoreService.java](src/main/java/ir/api/sdk/services/DrivingScoreService.java) |
-| `DrivingLisense` | استعلام گواهینامه رانندگی قدیم | اعتبار گواهینامه‌ی رانندگی (نسخه‌ی قدیم) | [DrivingLisenseService.java](src/main/java/ir/api/sdk/services/DrivingLisenseService.java) |
-| `DrivingLicense` | استعلام گواهینامه رانندگی جدید | اعتبار گواهینامه‌ی رانندگی (نسخه‌ی جدید) | [DrivingLicenseService.java](src/main/java/ir/api/sdk/services/DrivingLicenseService.java) |
-| `MilitaryStatus` | استعلام خدمت سربازی | وضعیت نظام وظیفه با کد ملی و تاریخ تولد | [MilitaryStatusService.java](src/main/java/ir/api/sdk/services/MilitaryStatusService.java) |
-| `ActivePlates` | استعلام پلاک های فعال | فهرست پلاک‌های فعال یک فرد | [ActivePlatesService.java](src/main/java/ir/api/sdk/services/ActivePlatesService.java) |
-| `PlateHistory` | استعلام تاریخچه پلاک | تاریخچه‌ی پلاک، مدل خودرو و تاریخ نصب و فک | [PlateHistoryService.java](src/main/java/ir/api/sdk/services/PlateHistoryService.java) |
-| `VehicleCard` | استعلام کارت و سند خودرو | اعتبار کارت خودرو و سند مالکیت | [VehicleCardService.java](src/main/java/ir/api/sdk/services/VehicleCardService.java) |
-| `VehicleInfo` | استعلام مشخصات و مدل خودرو | شماره موتور، شاسی، VIN و مدل خودرو | [VehicleInfoService.java](src/main/java/ir/api/sdk/services/VehicleInfoService.java) |
-| `VehicleViolation` | وب سرویس استعلام خلافی خودرو | میزان خلافی‌های خودرو | [VehicleViolationService.java](src/main/java/ir/api/sdk/services/VehicleViolationService.java) |
-| `NationalityStatus` | استعلام وضعیت اتباع | اطلاعات و اعتبار کارت اتباع | [NationalityStatusService.java](src/main/java/ir/api/sdk/services/NationalityStatusService.java) |
-| `WatterBill` | وب سرویس قبض آب | وضعیت پرداخت و بدهی قبض آب | [WatterBillService.java](src/main/java/ir/api/sdk/services/WatterBillService.java) |
-| `WatterBillInfo` | وب سرویس قبض آب با جزئیات | قبض آب به‌همراه مشخصات اشتراک | [WatterBillInfoService.java](src/main/java/ir/api/sdk/services/WatterBillInfoService.java) |
-| `GasBill` | وب سرویس قبض گاز | وضعیت پرداخت و بدهی قبض گاز | [GasBillService.java](src/main/java/ir/api/sdk/services/GasBillService.java) |
-| `GasBillInfo` | وب سرویس قبض گاز با جزئیات | قبض گاز به‌همراه مشخصات اشتراک | [GasBillInfoService.java](src/main/java/ir/api/sdk/services/GasBillInfoService.java) |
-| `PowerBill` | وب سرویس قبض برق | وضعیت پرداخت و بدهی قبض برق | [PowerBillService.java](src/main/java/ir/api/sdk/services/PowerBillService.java) |
-| `PowerBillInfo` | وب سرویس قبض برق با جزئیات | قبض برق به‌همراه مشخصات مشترک | [PowerBillInfoService.java](src/main/java/ir/api/sdk/services/PowerBillInfoService.java) |
+| `Echo` | Echo | تست و پیاده‌سازی رایگان با ساختاری یکسان با سایر وب‌سرویس‌ها | [EchoService.java](main/java/ir/api/sdk/services/EchoService.java) |
+| `Shahkar` | احراز هویت شاهکار | تطبیق کد ملی با شماره موبایل؛ استعلام رمزشده، پشتیبانی از اشخاص حقوقی | [ShahkarService.java](main/java/ir/api/sdk/services/ShahkarService.java) |
+| `ShahkarLite` | احراز هویت شاهکار Lite | نسخه Lite شاهکار؛ تطبیق کد ملی با موبایل، مناسب کسب‌وکارهای کوچک | [ShahkarLiteService.java](main/java/ir/api/sdk/services/ShahkarLiteService.java) |
+| `ShahkarPro` | احراز هویت شاهکار Pro | نسخه Pro شاهکار با پایداری بالاتر، مناسب سازمان‌ها و کسب‌وکارهای بزرگ | [ShahkarProService.java](main/java/ir/api/sdk/services/ShahkarProService.java) |
+| `PersonInfo` | استعلام مشخصات هویتی | استعلام مشخصات هویتی و زنده بودن فرد با کد ملی و تاریخ تولد | [PersonInfoService.java](main/java/ir/api/sdk/services/PersonInfoService.java) |
+| `PersonData` | استعلام مشخصات هویتی 2 | استعلام مشخصات هویتی و زنده بودن به‌همراه عکس کارت ملی | [PersonDataService.java](main/java/ir/api/sdk/services/PersonDataService.java) |
+| `CardMatch` | تطبیق کد ملی با کارت بانکی | اطمینان از تعلق کارت بانکی به کد ملی مشتری | [CardMatchService.java](main/java/ir/api/sdk/services/CardMatchService.java) |
+| `CardMobileMatch` | تطبیق کارت بانکی با موبایل | اطمینان از تعلق کارت بانکی به شماره موبایل مشتری | [CardMobileMatchService.java](main/java/ir/api/sdk/services/CardMobileMatchService.java) |
+| `IbanMatch` | تطبیق کد ملی با شبا | اطمینان از تعلق شماره شبا به کد ملی مشتری | [IbanMatchService.java](main/java/ir/api/sdk/services/IbanMatchService.java) |
+| `IbanMatchPro` | تطبیق کد ملی با شبا پرو (سیاح) | تطبیق شبا با کد ملی بدون تاریخ تولد (سیاح) | [IbanMatchProService.java](main/java/ir/api/sdk/services/IbanMatchProService.java) |
+| `Call` | وب سرویس تماس تلفنی | برقراری تماس تلفنی و پخش پیام صوتی برای فهرستی از شماره‌ها | [CallService.java](main/java/ir/api/sdk/services/CallService.java) |
+| `CallOTP` | وب سرویس OTP تلفنی | اعلام کد یک‌بارمصرف از طریق تماس تلفنی، پشتیبان پیامک | [CallOTPService.java](main/java/ir/api/sdk/services/CallOTPService.java) |
+| `CallOTPalt` | وب سرویس OTP تلفنی alt | اعلام کد یک‌بارمصرف با تماس تلفنی روی شبکه‌ی مجزا، پشتیبان CallOTP | [CallOTPaltService.java](main/java/ir/api/sdk/services/CallOTPaltService.java) |
+| `SmsOTP` | وب سرویس OTP پیامکی | ارسال کد یا رمز یک‌بارمصرف پیامکی به تمامی شماره‌ها | [SmsOTPService.java](main/java/ir/api/sdk/services/SmsOTPService.java) |
+| `SendSms` | ارسال پیامک خدماتی | ارسال انواع پیامک با خط اختصاصی و خدماتی به فهرستی از شماره‌ها | [SendSmsService.java](main/java/ir/api/sdk/services/SendSmsService.java) |
+| `VideoVerify` | احراز ویدئویی بایومتریک | احراز هویت بایومتریک ویدئویی با تطبیق چهره، زنده‌سنجی و گفتار | [VideoVerifyService.java](main/java/ir/api/sdk/services/VideoVerifyService.java) |
+| `Enamad` | استعلام دارنده اینماد | استعلام وضعیت نماد اعتماد الکترونیکی یک وب‌سایت | [EnamadService.java](main/java/ir/api/sdk/services/EnamadService.java) |
+| `EducationalExemption` | استعلام معافیت تحصیلی | استعلام وضعیت معافیت تحصیلی و تاریخ شروع و پایان آن | [EducationalExemptionService.java](main/java/ir/api/sdk/services/EducationalExemptionService.java) |
+| `IsHoliday` | استعلام تعطیلی امروز | تعیین تعطیل بودن امروز برای اجرا یا توقف سرویس‌ها | [IsHolidayService.java](main/java/ir/api/sdk/services/IsHolidayService.java) |
+| `VehicleInfoOtp` | سرویس رمز OTP دریافت مشخصات و مدل خودرو | ارسال کد یک‌بارمصرف به مالک خودرو، پیش‌نیاز `VehicleInfo` | [VehicleInfoOtpService.java](main/java/ir/api/sdk/services/VehicleInfoOtpService.java) |
+| `VehicleInfo` | احراز مالکیت و مشخصات و مدل خودرو | استعلام مدل، سیستم، کاربری و رنگ خودرو با کد یک‌بارمصرف مالک | [VehicleInfoService.java](main/java/ir/api/sdk/services/VehicleInfoService.java) |
+| `Wallpaper` | وب سرویس بگراند پویا برنامه | دریافت روزانه‌ی تصویر پس‌زمینه‌ی جدید برای نرم‌افزار یا سایت | [WallpaperService.java](main/java/ir/api/sdk/services/WallpaperService.java) |
+| `IPLocation` | وب سرویس تشخیص موقعیت IP | دریافت موقعیت جغرافیایی یک IP | [IPLocationService.java](main/java/ir/api/sdk/services/IPLocationService.java) |
+| `CheckEmail` | اعتبار سنجی ایمیل | استعلام صحت آدرس و فعال بودن یک ایمیل | [CheckEmailService.java](main/java/ir/api/sdk/services/CheckEmailService.java) |
+| `IPIsIran` | وب سرویس تشخیص IP ایرانی | تشخیص ایرانی بودن IP کاربر | [IPIsIranService.java](main/java/ir/api/sdk/services/IPIsIranService.java) |
+| `MyIP` | وب سرویس دریافت IP برنامه (کلاینت) | دریافت IP برنامه برای بررسی اتصال و تنظیم محدودیت IP کلیدها | [MyIPService.java](main/java/ir/api/sdk/services/MyIPService.java) |
+| `BankAccountInfo` | استعلام شبا با شماره حساب | استعلام شماره شبای متعلق به یک شماره حساب بانکی | [BankAccountInfoService.java](main/java/ir/api/sdk/services/BankAccountInfoService.java) |
+| `BankCardInfo` | استعلام مشخصات کارت بانکی | استعلام نام دارنده، شماره شبا و شماره حساب از شماره کارت | [BankCardInfoService.java](main/java/ir/api/sdk/services/BankCardInfoService.java) |
+| `CardInfo` | استعلام نام مالک کارت بانکی | استعلام نام صاحب یک کارت بانکی | [CardInfoService.java](main/java/ir/api/sdk/services/CardInfoService.java) |
+| `CardToIban` | سرویس تبدیل کارت به شبا | دریافت مشخصات شبای یک کارت بانکی | [CardToIbanService.java](main/java/ir/api/sdk/services/CardToIbanService.java) |
+| `IbanInfo` | استعلام نام دارنده شبا | استعلام نام شخص، نام بانک و فعال بودن شبا | [IbanInfoService.java](main/java/ir/api/sdk/services/IbanInfoService.java) |
+| `CompanyInfo` | استعلام شخص حقوقی | استعلام اطلاعات ثبتی شخص حقوقی با شناسه ملی | [CompanyInfoService.java](main/java/ir/api/sdk/services/CompanyInfoService.java) |
+| `CompanyMembers` | استعلام اعضای هیئت مدیره | فهرست اعضای هیئت مدیره و سهامداران شرکت با سمت‌ها | [CompanyMembersService.java](main/java/ir/api/sdk/services/CompanyMembersService.java) |
+| `CompanyNewspapers` | استعلام اگهی های روزنامه رسمی | استعلام آگهی‌های منتشرشده‌ی شرکت در روزنامه‌های رسمی | [CompanyNewspapersService.java](main/java/ir/api/sdk/services/CompanyNewspapersService.java) |
+| `CompanySignatories` | استعلام صاحبین حق امضا شرکت‌ها | فهرست صاحبان حق امضای شرکت طبق روزنامه رسمی | [CompanySignatoriesService.java](main/java/ir/api/sdk/services/CompanySignatoriesService.java) |
+| `TaxRecords` | استعلام پرونده ها مالیاتی | استعلام پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص حقیقی و حقوقی | [TaxRecordsService.java](main/java/ir/api/sdk/services/TaxRecordsService.java) |
+| `GeoToAddress` | تبدیل لوکیشن به آدرس | تبدیل مختصات جغرافیایی به استان، شهر و آدرس | [GeoToAddressService.java](main/java/ir/api/sdk/services/GeoToAddressService.java) |
+| `PostalCodeInfo` | سرویس استعلام کدپستی | استعلام آدرس دقیق یک کد پستی از پست | [PostalCodeInfoService.java](main/java/ir/api/sdk/services/PostalCodeInfoService.java) |
+| `PostalCodePro` | سرویس استعلام کدپستی نسخه Pro | استعلام آدرس دقیق کد پستی به‌همراه موقعیت جغرافیایی | [PostalCodeProService.java](main/java/ir/api/sdk/services/PostalCodeProService.java) |
+| `PostalTracking` | سرویس رهیگیری بسته پستی | پیگیری وضعیت و رویدادهای مرسوله‌ی پستی با کد رهگیری | [PostalTrackingService.java](main/java/ir/api/sdk/services/PostalTrackingService.java) |
+| `PostalCodeLocation` | سرویس دریافت لوکیشن با کدپستی | دریافت موقعیت جغرافیایی یک کد پستی | [PostalCodeLocationService.java](main/java/ir/api/sdk/services/PostalCodeLocationService.java) |
+| `ChatGPT` | وب سرویس Chat GPT | دسترسی به GPT نسخه ۴ برای پردازش متن | [ChatGPTService.java](main/java/ir/api/sdk/services/ChatGPTService.java) |
+| `TextToSpeech` | تبدیل متن به صوت با هوش مصنوعی بومی | تبدیل متن کوتاه به صوت با هوش مصنوعی بومی | [TextToSpeechService.java](main/java/ir/api/sdk/services/TextToSpeechService.java) |
+| `Sana` | استعلام سامانه ثنا | استعلام داشتن یا نداشتن شماره ثنا برای شخص حقیقی یا حقوقی | [SanaService.java](main/java/ir/api/sdk/services/SanaService.java) |
+| `UnpaidCheque` | استعلام تعداد چک برگشتی | استعلام تعداد و مبلغ چک‌های برگشتی (سطح ۲) | [UnpaidChequeService.java](main/java/ir/api/sdk/services/UnpaidChequeService.java) |
+| `UnpaidChequeLite` | استعلام تعداد چک برگشتی Lite | استعلام فقط تعداد چک‌های برگشتی فرد | [UnpaidChequeLiteService.java](main/java/ir/api/sdk/services/UnpaidChequeLiteService.java) |
+| `UnpaidChequePro` | استعلام تعداد چک برگشتی پرو | استعلام تعداد، مبلغ و فهرست چک‌های برگشتی با شعبه | [UnpaidChequeProService.java](main/java/ir/api/sdk/services/UnpaidChequeProService.java) |
+| `ChequeColor` | استعلام رنگ چک صیادی | استعلام رنگ چک صیادی برای سنجش ریسک معامله | [ChequeColorService.java](main/java/ir/api/sdk/services/ChequeColorService.java) |
+| `ChequeInfo` | استعلام مشخصات چک صیادی | استعلام مشخصات کامل چک صیادی با شناسه چک | [ChequeInfoService.java](main/java/ir/api/sdk/services/ChequeInfoService.java) |
+| `License` | استعلام اعتبار مجوز شغلی | استعلام اعتبار مجوز شغلی (پروانه کسب) با کد پیگیری | [LicenseService.java](main/java/ir/api/sdk/services/LicenseService.java) |
+| `MedicalLicense` | استعلام اعتبار پروانه پزشکی | استعلام اعتبار پروانه پزشکی | [MedicalLicenseService.java](main/java/ir/api/sdk/services/MedicalLicenseService.java) |
+| `ActiveLoans` | استعلام تسهیلات فعال بانکی | استعلام تسهیلات و وام‌های فعال، مانده بدهی و معوقات | [ActiveLoansService.java](main/java/ir/api/sdk/services/ActiveLoansService.java) |
+| `PassportStatus` | استعلام وضعیت پاسپورت | استعلام اعتبار و وضعیت گذرنامه‌ی فرد | [PassportStatusService.java](main/java/ir/api/sdk/services/PassportStatusService.java) |
+| `DrivingScore` | استعلام نمره منفی گواهینامه | استعلام نمره منفی گواهینامه و اجازه‌ی رانندگی | [DrivingScoreService.java](main/java/ir/api/sdk/services/DrivingScoreService.java) |
+| `DrivingLicense` | استعلام گواهینامه رانندگی جدید | استعلام اعتبار گواهینامه رانندگی (نسخه جدید) | [DrivingLicenseService.java](main/java/ir/api/sdk/services/DrivingLicenseService.java) |
+| `MilitaryStatus` | استعلام خدمت سربازی | استعلام وضعیت نظام وظیفه با کد ملی و تاریخ تولد | [MilitaryStatusService.java](main/java/ir/api/sdk/services/MilitaryStatusService.java) |
+| `ActivePlatesPro` | استعلام پلاک های فعال پرو | فهرست پلاک‌های فعال فرد فقط با کد ملی، همراه با محل شماره‌گذاری | [ActivePlatesProService.java](main/java/ir/api/sdk/services/ActivePlatesProService.java) |
+| `ActivePlates` | استعلام پلاک های فعال | فهرست پلاک‌های فعال فرد با وضعیت فک و تاریخ | [ActivePlatesService.java](main/java/ir/api/sdk/services/ActivePlatesService.java) |
+| `PlateHistory` | استعلام تاریخچه پلاک | تاریخچه‌ی پلاک، مدل خودرو و تاریخ نصب و فک | [PlateHistoryService.java](main/java/ir/api/sdk/services/PlateHistoryService.java) |
+| `VehicleDocument` | استعلام کارت و سند خودرو | استعلام وضعیت کارت خودرو و سند مالکیت | [VehicleDocumentService.java](main/java/ir/api/sdk/services/VehicleDocumentService.java) |
+| `TechnicalInspection` | وب سرویس معاینه فنی خودرو | استعلام معاینه فنی خودرو یا موتورسیکلت و تاریخ انقضای آن | [TechnicalInspectionService.java](main/java/ir/api/sdk/services/TechnicalInspectionService.java) |
+| `VehicleViolationSummary` | وب سرویس استعلام جمعی خلافی خودرو | استعلام جمع خلافی‌های خودرو با شناسه قبض و پرداخت | [VehicleViolationSummaryService.java](main/java/ir/api/sdk/services/VehicleViolationSummaryService.java) |
+| `VehicleViolation` | وب سرویس استعلام خلافی خودرو | استعلام خلافی‌های خودرو با جزئیات هر تخلف | [VehicleViolationService.java](main/java/ir/api/sdk/services/VehicleViolationService.java) |
+| `NationalityStatus` | استعلام وضعیت اتباع | استعلام اعتبار کارت اتباع از مراجع انتظامی | [NationalityStatusService.java](main/java/ir/api/sdk/services/NationalityStatusService.java) |
+| `WatterBill` | وب سرویس قبض آب | بررسی وضعیت پرداخت و بدهی قبض آب | [WatterBillService.java](main/java/ir/api/sdk/services/WatterBillService.java) |
+| `WatterBillInfo` | وب سرویس قبض آب با جزئیات | وضعیت پرداخت قبض آب به‌همراه مشخصات مشترک | [WatterBillInfoService.java](main/java/ir/api/sdk/services/WatterBillInfoService.java) |
+| `GasBill` | وب سرویس قبض گاز | بررسی وضعیت پرداخت و بدهی قبض گاز | [GasBillService.java](main/java/ir/api/sdk/services/GasBillService.java) |
+| `GasBillInfo` | وب سرویس قبض گاز با جزئیات | وضعیت پرداخت قبض گاز به‌همراه مشخصات اشتراک | [GasBillInfoService.java](main/java/ir/api/sdk/services/GasBillInfoService.java) |
+| `PowerBill` | وب سرویس قبض برق | بررسی وضعیت پرداخت و بدهی قبض برق | [PowerBillService.java](main/java/ir/api/sdk/services/PowerBillService.java) |
+| `PowerBillInfo` | وب سرویس قبض برق با جزئیات | وضعیت پرداخت قبض برق به‌همراه مشخصات مشترک | [PowerBillInfoService.java](main/java/ir/api/sdk/services/PowerBillInfoService.java) |
+| `MobileBill` | وب سرویس قبض موبایل | بررسی وضعیت پرداخت و بدهی قبض موبایل | [MobileBillService.java](main/java/ir/api/sdk/services/MobileBillService.java) |
+| `TelBill` | وب سرویس قبض تلفن ثابت | بررسی وضعیت پرداخت و بدهی قبض تلفن ثابت | [TelBillService.java](main/java/ir/api/sdk/services/TelBillService.java) |
 
 ---
 
 ## ۶. راهنمای هر سرویس
 
-در همه‌ی سرویس‌ها، متد کامل `post(..., int timeoutSeconds)` و overload کوتاه بدون `timeoutSeconds` وجود دارد (بخش ۳، «مهلت پاسخ»). رکوردهای `data` داخل همان کلاس سرویس تعریف شده‌اند (مثلاً `PersonInfoService.PersonInfoData`).
+همه‌ی سرویس‌ها به‌جز `Echo` از اعتبار حساب مصرف می‌کنند. متد هر سرویس `post` است و هیچ متدی استثنا پرتاب نمی‌کند.
 
-### Echo
+### Echo — Echo
 
-تست و پیاده‌سازی رایگان با ساختار یکسان با سایر سرویس‌ها.
+تست و پیاده‌سازی رایگان با ساختاری یکسان با سایر وب‌سرویس‌ها.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `name` | `String` | بله | نام شما؟ | `علی` |
+| `name` | رشته | بله | نام شما | `علی` |
+
+</div>
 
 ```java
-ApiResult<EchoService.EchoData> r = EchoService.post("علی");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().greeting() + " / توکن معتبر: " + r.data().tokenStatus());
+import ir.api.sdk.services.EchoService;
+
+var result = EchoService.post("علی");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().greeting());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "greeting": "سلام علی",
+  "job": "Developer",
+  "quirks": [
+    "..."
+  ],
+  "tokenStatus": false
 }
 ```
 
-نمونه‌ی `data`: `{ "greeting": "سلام علی", "job": "Developer", "quirks": ["..."], "tokenStatus": true }`
+<div dir="rtl">
 
-### Shahkar
+**نکته:** این سرویس رایگان است و برای بررسی اتصال و کلید پیش از پیاده‌سازی مناسب است (بخش ۸).
 
-تطبیق کد ملی با شماره موبایل به‌صورت رمزشده، با پشتیبانی اشخاص حقوقی.
+### احراز هویت شاهکار — Shahkar
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+تطبیق کد ملی با شماره موبایل؛ استعلام رمزشده، پشتیبانی از اشخاص حقوقی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
-| `isCompany` | `boolean` | بله | حقوقی یا حقیقی (پیش‌فرض `false`) | `false` |
+| `nationalCode` | رشته | بله | کد ملی یا شناسه ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+| `isCompany` | بولی | بله | شخص حقوقی `true` و شخص حقیقی `false` | `false` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = ShahkarService.post("0010007700", "09120000000");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
+import ir.api.sdk.services.ShahkarService;
+
+var result = ShahkarService.post("0010007700", "09120000000", false);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** برای شخص حقوقی، شناسه ملی را در `nationalCode` و `true` را در `isCompany` بدهید.
+
+### احراز هویت شاهکار Lite — ShahkarLite
+
+نسخه Lite شاهکار؛ تطبیق کد ملی با موبایل، مناسب کسب‌وکارهای کوچک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+
+</div>
+
+```java
+import ir.api.sdk.services.ShahkarLiteService;
+
+var result = ShahkarLiteService.post("0010007700", "09120000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+### احراز هویت شاهکار Pro — ShahkarPro
+
+نسخه Pro شاهکار با پایداری بالاتر، مناسب سازمان‌ها و کسب‌وکارهای بزرگ.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی یا شناسه ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+| `isCompany` | بولی | بله | شخص حقوقی `true` و شخص حقیقی `false` | `false` |
+
+</div>
+
+```java
+import ir.api.sdk.services.ShahkarProService;
+
+var result = ShahkarProService.post("0010007700", "09120000000", false);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** برای شخص حقوقی، شناسه ملی را در `nationalCode` و `true` را در `isCompany` بدهید.
+
+### استعلام مشخصات هویتی — PersonInfo
+
+استعلام مشخصات هویتی و زنده بودن فرد با کد ملی و تاریخ تولد.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `birthDate` | رشته | بله | تاریخ تولد شمسی با قالب 1370/1/1 | `1371/1/1` |
+
+</div>
+
+```java
+import ir.api.sdk.services.PersonInfoService;
+
+var result = PersonInfoService.post("0010007700", "1371/1/1");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().firstName() + " | " + result.data().lastName());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "nationalCode": "0010007700",
+  "firstName": "محسن",
+  "lastName": "اکبری",
+  "fatherName": "علی",
+  "gender": 1,
+  "alive": true
 }
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-نکته: برای شخص حقوقی، overload سه‌پارامتری را با `isCompany = true` صدا بزنید.
+**نکته:** استفاده از این سرویس به سطح مجوز trust level نیاز دارد.
 
-### ShahkarLite
+### استعلام مشخصات هویتی 2 — PersonData
 
-نسخه‌ی سبک شاهکار برای کسب‌وکارهای کوچک.
+استعلام مشخصات هویتی و زنده بودن به‌همراه عکس کارت ملی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `birthDate` | رشته | بله | تاریخ تولد شمسی با قالب 1370/1/1 | `1371/1/1` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = ShahkarLiteService.post("0010007700", "09120000000");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
+import ir.api.sdk.services.PersonDataService;
+
+var result = PersonDataService.post("0010007700", "1371/1/1");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().firstName() + " | " + result.data().lastName());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "nationalCode": "0010007700",
+  "firstName": "علی",
+  "lastName": "رضایی",
+  "fatherName": "محمد",
+  "gender": 1,
+  "alive": true,
+  "imageBase64": "iVBORw0KGgoAAAANSUhEUgAA..."
 }
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### ShahkarPro
+**نکته:** این سرویس با مجوز به سازمان‌ها و شرکت‌ها ارائه می‌شود. فیلد `imageBase64` فقط در صورت وجود تصویر مقدار دارد.
 
-شاهکار با پایداری بالاتر، مناسب سازمان‌ها و کسب‌وکارهای بزرگ.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
-| `isCompany` | `boolean` | بله | حقوقی یا حقیقی (پیش‌فرض `false`) | `false` |
-
-```java
-ApiResult<Boolean> r = ShahkarProService.post("0010007700", "09120000000", false);
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
-}
-```
-
-نمونه‌ی `data`: `true`
-
-### PersonInfo
-
-مشخصات هویتی و زنده بودن فرد از ثبت احوال (نیاز به سطح مجوز trust level).
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `birthDate` | `String` | بله | تاریخ تولد به فرمت 1370/1/1 | `1371/1/1` |
-
-```java
-ApiResult<PersonInfoService.PersonInfoData> r = PersonInfoService.post("0010007700", "1371/1/1");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().firstName() + " " + r.data().lastName() + " - زنده: " + r.data().alive());
-}
-```
-
-نمونه‌ی `data`: `{ "nationalCode": "0010007700", "firstName": "محسن", "lastName": "اکبری", "fatherName": "علی", "gender": 1, "alive": true }`
-
-### PersonData
-
-مشخصات هویتی و زنده بودن فرد همراه با عکس کارت ملی (ارائه به سازمان‌ها و شرکت‌ها با مجوزهای لازم).
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `birthDate` | `String` | بله | تاریخ تولد به فرمت 1370/1/1 | `1371/1/1` |
-
-مهلت پیش‌فرض: **۶۰ ثانیه** — پاسخ حاوی تصویر Base64 است و حجم بیشتری دارد.
-
-```java
-ApiResult<PersonDataService.PersonDataData> r = PersonDataService.post("0010007700", "1371/1/1");
-if (r.success() && r.data() != null) {
-    byte[] image = Base64.getDecoder().decode(r.data().imageBase64());
-}
-```
-
-نمونه‌ی `data`: `{ "nationalCode": "0010007700", "firstName": "علی", "lastName": "رضایی", "fatherName": "محمد", "gender": 1, "alive": true, "imageBase64": "iVBORw0..." }`
-
-نکته: `imageBase64` ممکن است `null` باشد؛ پیش از رمزگشایی بررسی کنید.
-
-### CardMatch
+### تطبیق کد ملی با کارت بانکی — CardMatch
 
 اطمینان از تعلق کارت بانکی به کد ملی مشتری.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `birthDate` | `String` | بله | تاریخ تولد به فرمت 1370/1/1 | `1371/1/1` |
-| `cardNumber` | `String` | بله | شماره کارت بانکی | `6037990000000000` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `birthDate` | رشته | بله | تاریخ تولد شمسی با قالب 1370/1/1 | `1371/1/1` |
+| `cardNumber` | رشته | بله | شماره کارت بانکی ۱۶ رقمی | `6037990000000000` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = CardMatchService.post("0010007700", "1371/1/1", "6037990000000000");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
+import ir.api.sdk.services.CardMatchService;
+
+var result = CardMatchService.post("0010007700", "1371/1/1", "6037990000000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### CardMobileMatch
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** شماره کارت را بدون فاصله بفرستید.
+
+### تطبیق کارت بانکی با موبایل — CardMobileMatch
 
 اطمینان از تعلق کارت بانکی به شماره موبایل مشتری.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
-| `cardNumber` | `String` | بله | شماره کارت بانکی | `6037990000000000` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+| `cardNumber` | رشته | بله | شماره کارت بانکی ۱۶ رقمی | `6037990000000000` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = CardMobileMatchService.post("09120000000", "6037990000000000");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
+import ir.api.sdk.services.CardMobileMatchService;
+
+var result = CardMobileMatchService.post("09120000000", "6037990000000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### IbanMatch
+نمونه‌ی <code dir="ltr">data()</code>:
 
-اطمینان از تعلق شبا به کد ملی مشتری.
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `birthDate` | `String` | بله | تاریخ تولد به فرمت 1370/1/1 | `1371/1/1` |
-| `iban` | `String` | بله | شماره شبا ۲۶ رقمی به فرمت IR000000000000000000000000 | `IR820540102680020817909002` |
-
-```java
-ApiResult<Boolean> r = IbanMatchService.post("0010007700", "1371/1/1", "IR820540102680020817909002");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
-}
+```json
+true
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### IbanMatchPro
+**نکته:** شماره کارت را بدون فاصله بفرستید.
 
-تطبیق شبا و کد ملی بدون تاریخ تولد؛ مناسب KYC، پرداخت و تسویه‌حساب.
+### تطبیق کد ملی با شبا — IbanMatch
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+اطمینان از تعلق شماره شبا به کد ملی مشتری.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `iban` | `String` | بله | شماره شبا ۲۶ رقمی به فرمت IR000000000000000000000000 | `IR820540102680020817909002` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `birthDate` | رشته | بله | تاریخ تولد شمسی با قالب 1370/1/1 | `1371/1/1` |
+| `iban` | رشته | بله | شماره شبا ۲۶ نویسه‌ای با پیشوند IR | `IR820540102680020817909002` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = IbanMatchProService.post("0010007700", "IR820540102680020817909002");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "تطابق دارد" : "تطابق ندارد");
+import ir.api.sdk.services.IbanMatchService;
+
+var result = IbanMatchService.post("0010007700", "1371/1/1", "IR820540102680020817909002");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### Call
+نمونه‌ی <code dir="ltr">data()</code>:
 
-اعلام پیام‌های طولانی از طریق تماس تلفنی؛ بدون بلک‌لیست، به شماره‌های ثابت و همراه.
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `voiceID` | `String` | بله | شناسه فایل صوتی | `397FB7F7-38A5-4748-A72B-352FF36B0D71` |
-| `numbers` | `List<String>` | بله | لیستی از شماره موبایل‌ها یا تلفن‌های ثابت | `["09120000000", "02112345678"]` |
-
-مهلت پیش‌فرض: **۱۲۰ ثانیه** — ارسال گروهی به فهرستی از شماره‌ها، پردازش زمان‌بر.
-
-```java
-ApiResult<Boolean> r = CallService.post("397FB7F7-38A5-4748-A72B-352FF36B0D71", List.of("09120000000"));
-if (!r.success()) {
-    System.out.println(r.message());
-}
+```json
+true
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### CallOTP
+### تطبیق کد ملی با شبا پرو (سیاح) — IbanMatchPro
 
-اعلام کد یک‌بارمصرف با تماس تلفنی؛ پشتیبان ارسال پیامکی.
+تطبیق شبا با کد ملی بدون تاریخ تولد (سیاح).
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `code` | `String` | بله | کد یک‌بارمصرف یا OTP | `12345` |
-| `number` | `String` | بله | شماره موبایل 09121112222 یا تلفن ثابت به فرمت 02122228888 | `09121112222` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `iban` | رشته | بله | شماره شبا ۲۶ نویسه‌ای با پیشوند IR | `IR820540102680020817909002` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = CallOTPService.post("12345", "09121112222");
-if (!r.success()) {
-    System.out.println(r.message());
+import ir.api.sdk.services.IbanMatchProService;
+
+var result = IbanMatchProService.post("0010007700", "IR820540102680020817909002");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تطابق دارد" : "تطابق ندارد");
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-نکته: کد را سمت برنامه با `SecureRandom` تولید کنید و هرگز در پاسخ HTTP یا لاگ برنگردانید (بخش ۷).
+نمونه‌ی <code dir="ltr">data()</code>:
 
-### CallOTPalt
+</div>
 
-OTP تلفنی با شبکه‌ی مجزا؛ گزینه‌ی پشتیبان CallOTP.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `code` | `String` | بله | کد یک‌بارمصرف یا OTP | `1234` |
-| `number` | `String` | بله | شماره موبایل 09121112222 یا تلفن ثابت به فرمت 02122228888 | `09121112222` |
-
-```java
-ApiResult<Boolean> r = CallOTPaltService.post("1234", "09121112222");
-if (!r.success()) {
-    System.out.println(r.message());
-}
+```json
+true
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### SmsOTP
+### وب سرویس تماس تلفنی — Call
 
-ارسال کد یا رمز پیامکی به تمامی شماره‌ها با خط ۸ رقمی رند.
+برقراری تماس تلفنی و پخش پیام صوتی برای فهرستی از شماره‌ها.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `code` | `String` | بله | کد یا OTP | `123456` |
-| `mobile` | `String` | بله | موبایل به فرمت 09121112222 | `09120000000` |
-| `template` | `int` | خیر | کد=0 کد ورود=1 کد تایید=2 رمز=3 رمز ورود=4 (پیش‌فرض `1`) | `1` |
+| `voiceID` | رشته | بله | شناسه فایل صوتی | `397FB7F7-38A5-4748-A72B-352FF36B0D71` |
+| `numbers` | فهرست رشته‌ها | بله | فهرست شماره‌های موبایل یا تلفن ثابت | <code dir="ltr">["09120000000", "02112345678"]</code> |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = SmsOTPService.post("123456", "09120000000");          // قالب پیش‌فرض ۱
-ApiResult<Boolean> r2 = SmsOTPService.post("123456", "09120000000", 2);      // قالب «کد تایید»
-if (!r.success()) {
-    System.out.println(r.message());
+import ir.api.sdk.services.CallService;
+import java.util.List;
+
+var result = CallService.post("397FB7F7-38A5-4748-A72B-352FF36B0D71", List.of("09120000000", "02112345678"));
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تماس ثبت شد" : "تماس ثبت نشد");
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-نکته: برای افزودن نام به انتهای پیامک به پشتیبانی پیام دهید.
+نمونه‌ی <code dir="ltr">data()</code>:
 
-### SendSms
+</div>
 
-ارسال انواع پیامک با خط اختصاصی و خدماتی.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `message` | `String` | بله | متن پیامک | `کاربر گرامی بسته شما با شماره 1828772 به پست ارسال شد` |
-| `mobiles` | `List<String>` | بله | موبایل‌ها به‌صورت لیست | `["09120001111", "09120002222"]` |
-
-مهلت پیش‌فرض: **۱۲۰ ثانیه** — ارسال گروهی به فهرستی از شماره‌ها.
-
-```java
-ApiResult<Integer> r = SendSmsService.post("متن پیامک", List.of("09120001111", "09120002222"));
-if (r.success() && r.data() != null) {
-    System.out.println("نتیجه‌ی ارسال: " + r.data());
-}
+```json
+true
 ```
 
-نمونه‌ی `data`: `2` (مقدار عددی)
+<div dir="rtl">
 
-### VideoVerifySpeechText
+**نکته:** این سرویس تماس واقعی برقرار می‌کند.
 
-تولید متن تصادفی برای خواندن در احراز ویدئویی. بدون ورودی.
+### وب سرویس OTP تلفنی — CallOTP
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+اعلام کد یک‌بارمصرف از طریق تماس تلفنی، پشتیبان پیامک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| — | — | — | این سرویس ورودی ندارد | — |
+| `code` | رشته | بله | کد یک‌بارمصرف | `12345` |
+| `number` | رشته | بله | شماره موبایل یا تلفن ثابت | `09121112222` |
+
+</div>
 
 ```java
-ApiResult<String> r = VideoVerifySpeechTextService.post();
-if (r.success() && r.data() != null) {
-    String speechText = r.data(); // این متن را به کاربر نشان دهید تا هنگام ضبط بخواند
+import ir.api.sdk.services.CallOTPService;
+
+var result = CallOTPService.post("12345", "09121112222");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data() ? "تماس ثبت شد" : "تماس ثبت نشد");
 ```
 
-نمونه‌ی `data`: `"بهار فصل شگوفه هاست"`
+<div dir="rtl">
 
-### VideoVerify
+نمونه‌ی <code dir="ltr">data()</code>:
 
-تطبیق چهره، زنده‌سنجی و تطبیق گفتار از ویدئوی سلفی با اطلاعات هویتی و تصویر کارت ملی.
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** این سرویس تماس واقعی برقرار می‌کند. قالب شماره: موبایل `09121112222` یا تلفن ثابت `02122228888`.
+
+### وب سرویس OTP تلفنی alt — CallOTPalt
+
+اعلام کد یک‌بارمصرف با تماس تلفنی روی شبکه‌ی مجزا، پشتیبان CallOTP.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `birthDate` | `String` | بله | تاریخ تولد به فرمت 1370/1/1 | `1371/1/1` |
-| `serialNumber` | `String` | بله | سریال پشت کارت ملی یا رهگیری رسید کارت ملی | `i1R8389398` |
-| `videoBase64` | `String` | بله | ویدئوی سلفی کاربر به‌صورت Base64 و حداکثر ۵ مگابایت | `iVBORw0...` |
-| `speechText` | `String` | بله | متن تصادفی که فرد هنگام ضبط می‌خواند (از VideoVerifySpeechText) | `بهار فصل شگوفه هاست` |
-| `matchingThreshold` | `Integer` | خیر | حد آستانه‌ی تطبیق چهره (پیش‌فرض `80`) | `80` |
-| `livenessThreshold` | `Integer` | خیر | حد آستانه‌ی زنده‌سنجی (پیش‌فرض `80`) | `80` |
-| `speechThreshold` | `Integer` | خیر | حد آستانه‌ی تطبیق گفتار (پیش‌فرض `50`) | `50` |
+| `code` | رشته | بله | کد یک‌بارمصرف | `1234` |
+| `number` | رشته | بله | شماره موبایل یا تلفن ثابت | `09121112222` |
 
-مهلت پیش‌فرض: **۱۸۰ ثانیه** — ارسال ویدئوی Base64 تا ۵ مگابایت و پردازش بایومتریک زمان‌بر.
+</div>
 
 ```java
+import ir.api.sdk.services.CallOTPaltService;
+
+var result = CallOTPaltService.post("1234", "09121112222");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "تماس ثبت شد" : "تماس ثبت نشد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** این سرویس تماس واقعی برقرار می‌کند. شبکه‌ی آن از `CallOTP` مجزا است.
+
+### وب سرویس OTP پیامکی — SmsOTP
+
+ارسال کد یا رمز یک‌بارمصرف پیامکی به تمامی شماره‌ها.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `code` | رشته | بله | کد یا رمز | `123456` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+| `template` | عدد صحیح | خیر | قالب پیامک؛ مقدارها در نکته آمده است | `1` |
+
+</div>
+
+```java
+import ir.api.sdk.services.SmsOTPService;
+
+var result = SmsOTPService.post("123456", "09120000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "ارسال شد" : "ارسال نشد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** این سرویس پیامک واقعی ارسال می‌کند. مقدارهای `template`: کد = ۰، کد ورود = ۱، کد تایید = ۲، رمز = ۳ و رمز ورود = ۴. برای افزودن خودکار نام کسب‌وکار به پایان پیامک، احراز سطح ۱ را با اینماد انجام دهید یا تیکت پشتیبانی ثبت کنید.
+
+### ارسال پیامک خدماتی — SendSms
+
+ارسال انواع پیامک با خط اختصاصی و خدماتی به فهرستی از شماره‌ها.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `message` | رشته | بله | متن پیامک | `بسته شما ارسال شد` |
+| `mobiles` | فهرست رشته‌ها | بله | فهرست شماره‌های موبایل | <code dir="ltr">["09120001111", "09120002222"]</code> |
+
+</div>
+
+```java
+import ir.api.sdk.services.SendSmsService;
+import java.util.List;
+
+var result = SendSmsService.post("بسته شما ارسال شد", List.of("09120001111", "09120002222"));
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+1
+```
+
+<div dir="rtl">
+
+**نکته:** این سرویس پیامک واقعی ارسال می‌کند. متن فارسی بدون تغییر ارسال می‌شود.
+
+### احراز ویدئویی بایومتریک — VideoVerify
+
+احراز هویت بایومتریک ویدئویی با تطبیق چهره، زنده‌سنجی و گفتار.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `birthDate` | رشته | بله | تاریخ تولد شمسی با قالب 1370/1/1 | `1371/1/1` |
+| `serialNumber` | رشته | بله | سریال پشت کارت ملی یا کد رهگیری رسید آن؛ دست‌کم ۵ نویسه | `i1R8389398` |
+| `videoBase64` | رشته | بله | ویدئوی سلفی با قالب Base64، حداکثر ۵ مگابایت | `Base64` |
+| `speechText` | رشته | بله | متنی که کاربر هنگام ضبط ویدئو می‌خواند؛ دست‌کم ۱۰ نویسه | `بهار فصل شگوفه هاست` |
+| `matchingThreshold` | عدد صحیح | خیر | حد آستانه‌ی تطبیق چهره | `80` |
+| `livenessThreshold` | عدد صحیح | خیر | حد آستانه‌ی زنده‌سنجی | `80` |
+| `speechThreshold` | عدد صحیح | خیر | حد آستانه‌ی تطبیق گفتار | `50` |
+
+</div>
+
+```java
+import ir.api.sdk.services.VideoVerifyService;
+import java.nio.file.*;
+import java.util.Base64;
+
 String video = Base64.getEncoder().encodeToString(Files.readAllBytes(Path.of("selfie.mp4")));
-var request = VideoVerifyService.VideoVerifyRequest.of(
-        "0010007700", "1371/1/1", "i1R8389398", video, "بهار فصل شگوفه هاست");
-ApiResult<VideoVerifyService.VideoVerifyData> r = VideoVerifyService.post(request);
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().isPassed() ? "احراز شد" : "احراز نشد");
+var result = VideoVerifyService.post(VideoVerifyService.VideoVerifyRequest.of("0010007700", "1371/1/1", "i1R8389398", video, "بهار فصل شگوفه هاست"));
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().isPassed());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "matchingScore": 95,
+  "isMatch": true,
+  "livenessScore": 85,
+  "isLiveness": true,
+  "speechScore": 55,
+  "isSpeechMatched": true,
+  "isPassed": true
 }
 ```
 
-نمونه‌ی `data`: `{ "matchingScore": 95, "isMatch": true, "livenessScore": 85, "isLiveness": true, "speechScore": 55, "isSpeechMatched": true, "isPassed": true }`
+<div dir="rtl">
 
-نکته: چون بیش از پنج پارامتر دارد، ورودی یک `record` است؛ برای حد آستانه‌های سفارشی، سازنده‌ی کامل `new VideoVerifyRequest(...)` را صدا بزنید. خواندن فایل ویدئو در کد شما انجام می‌شود، نه در SDK.
+**نکته:** سه حد آستانه اختیاری‌اند و بدون مقدار ارسال نمی‌شوند.
 
-### Enamad
+### استعلام دارنده اینماد — Enamad
 
 استعلام وضعیت نماد اعتماد الکترونیکی یک وب‌سایت.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `domain` | `String` | بله | نام دامنه | `mci.ir` |
+| `domain` | رشته | بله | نام دامنه | `mci.ir` |
+
+</div>
 
 ```java
-ApiResult<EnamadService.EnamadData> r = EnamadService.post("mci.ir");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().title() + " - ستاره: " + r.data().star());
+import ir.api.sdk.services.EnamadService;
+
+var result = EnamadService.post("mci.ir");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().title() + " | " + result.data().expDate());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "domain": "...",
+  "title": "...",
+  "province": "...",
+  "city": "...",
+  "star": 0,
+  "addDate": "...",
+  "expDate": "..."
 }
 ```
 
-نمونه‌ی `data`: `{ "domain": "mci.ir", "title": "...", "province": "...", "city": "...", "star": 2, "addDate": "...", "expDate": "..." }`
+<div dir="rtl">
 
-### IsHoliday
+**نکته:** نام دامنه را بدون <code dir="ltr">http://</code> و `www` بنویسید.
 
-تعیین تعطیل بودن امروز؛ برای اجرا یا توقف سرویس‌ها در روزهای تعطیل.
+### استعلام معافیت تحصیلی — EducationalExemption
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام وضعیت معافیت تحصیلی و تاریخ شروع و پایان آن.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `weekend` | `boolean` | خیر | تعطیلات آخر هفته هم لحاظ شود؟ (پیش‌فرض `true`) | `true` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = IsHolidayService.post();        // weekend = true
-ApiResult<Boolean> r2 = IsHolidayService.post(false);  // فقط تعطیلات رسمی
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "امروز تعطیل است" : "امروز کاری است");
+import ir.api.sdk.services.EducationalExemptionService;
+
+var result = EducationalExemptionService.post("0010007700");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().requestStatusDescription() + " | " + result.data().exemptionEndDate());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "requestStatusCode": "1",
+  "requestStatusDescription": "دارای معافیت تحصیلی",
+  "educationStartDate": "1400/07/01",
+  "exemptionEndDate": "1404/06/31",
+  "graduationEndDate": "1404/04/31"
 }
 ```
 
-نمونه‌ی `data`: `false`
+<div dir="rtl">
 
-### Wallpaper
+### استعلام تعطیلی امروز — IsHoliday
 
-تصاویر پس‌زمینه‌ی روزانه از سراسر جهان. بدون ورودی.
+تعیین تعطیل بودن امروز برای اجرا یا توقف سرویس‌ها.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| — | — | — | این سرویس ورودی ندارد | — |
+| `weekend` | بولی | خیر | تعطیلات آخر هفته هم در نظر گرفته شود | `true` |
+
+</div>
 
 ```java
-ApiResult<String> r = WallpaperService.post();
-if (r.success() && r.data() != null) {
-    System.out.println(r.data());
+import ir.api.sdk.services.IsHolidayService;
+
+var result = IsHolidayService.post();
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "امروز تعطیل است" : "امروز تعطیل نیست");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+### سرویس رمز OTP دریافت مشخصات و مدل خودرو — VehicleInfoOtp
+
+ارسال کد یک‌بارمصرف به مالک خودرو، پیش‌نیاز `VehicleInfo`.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی مالک خودرو | `0012345678` |
+| `cardNumber` | رشته | بله | شماره بارکد پشت کارت خودرو | `123456789` |
+| `documentNumber` | رشته | بله | شماره سند خودرو | `متن خالی` |
+
+</div>
+
+```java
+import ir.api.sdk.services.VehicleInfoOtpService;
+
+var result = VehicleInfoOtpService.post("0012345678", "123456789", "");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println("کد برای مالک خودرو ارسال شد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{}
+```
+
+<div dir="rtl">
+
+**نکته:** کد یک‌بارمصرف واقعی برای مالک خودرو ارسال می‌شود. یکی از دو مقدار شماره کارت یا شماره سند کافی است؛ برای دیگری متن خالی بفرستید. سپس کد را در `VehicleInfo` به کار ببرید.
+
+### احراز مالکیت و مشخصات و مدل خودرو — VehicleInfo
+
+استعلام مدل، سیستم، کاربری و رنگ خودرو با کد یک‌بارمصرف مالک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `otpCode` | رشته | بله | کد یک‌بارمصرفی که `VehicleInfoOtp` برای مالک فرستاده است | `12345` |
+
+</div>
+
+```java
+import ir.api.sdk.services.VehicleInfoService;
+
+var result = VehicleInfoService.post("0010007700", "12345");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().model());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "model": "1400",
+  "tip": {
+    "code": "101",
+    "description": "TU5"
+  },
+  "system": {
+    "code": "12",
+    "description": "پژو"
+  },
+  "usage": {
+    "code": "1",
+    "description": "شخصی"
+  },
+  "subUsage": {
+    "code": "1",
+    "description": "سواری"
+  },
+  "color": {
+    "code": "1",
+    "description": "سفید"
+  }
 }
 ```
 
-نمونه‌ی `data`: رشته (مطابق OpenAPI از نوع `string`)
+<div dir="rtl">
 
-### IPLocation
+**نکته:** ابتدا `VehicleInfoOtp` را فراخوانی کنید تا کد برای مالک خودرو ارسال شود.
 
-لوکیشن یک IP.
+### وب سرویس بگراند پویا برنامه — Wallpaper
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `ip` | `String` | بله | آی‌پی ورژن ۴ | `5.212.154.19` |
+دریافت روزانه‌ی تصویر پس‌زمینه‌ی جدید برای نرم‌افزار یا سایت.
+
+این سرویس ورودی ندارد.
+
+</div>
 
 ```java
-ApiResult<IPLocationService.IPLocationData> r = IPLocationService.post("5.212.154.19");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().country() + " / " + r.data().city() + " / " + r.data().isp());
+import ir.api.sdk.services.WallpaperService;
+
+var result = WallpaperService.post();
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+"..."
+```
+
+<div dir="rtl">
+
+### وب سرویس تشخیص موقعیت IP — IPLocation
+
+دریافت موقعیت جغرافیایی یک IP.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `ip` | رشته | بله | نشانی IP نسخه‌ی ۴ | `5.212.154.19` |
+
+</div>
+
+```java
+import ir.api.sdk.services.IPLocationService;
+
+var result = IPLocationService.post("5.212.154.19");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().country() + " | " + result.data().city());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "query": "5.212.154.19",
+  "status": "success",
+  "country": "Iran",
+  "countryCode": "IR",
+  "region": "30",
+  "regionName": "Tehran Province",
+  "city": "Tehran",
+  "zip": "13243676865",
+  "lat": 35.1327,
+  "lon": 50.2916,
+  "timezone": "Asia/Tehran",
+  "isp": "Mobile Communication Company of Iran",
+  "org": "Mobile Communication Company",
+  "as": "AS197207 Mobile Communication Company of Iran PLC"
 }
 ```
 
-نمونه‌ی `data`: `{ "query": "5.212.154.19", "status": "success", "country": "Iran", "countryCode": "IR", "region": "30", "regionName": "Tehran Province", "city": "Tehran", "zip": "...", "lat": 35.1327, "lon": 50.2916, "timezone": "Asia/Tehran", "isp": "...", "org": "...", "as": "..." }`
+<div dir="rtl">
 
-### CheckEmail
+### اعتبار سنجی ایمیل — CheckEmail
 
-صحت آدرس و فعال بودن ایمیل.
+استعلام صحت آدرس و فعال بودن یک ایمیل.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `email` | `String` | بله | ایمیل | `info@api.ir` |
+| `email` | رشته | بله | نشانی ایمیل | `info@api.ir` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = CheckEmailService.post("info@api.ir");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "ایمیل معتبر است" : "ایمیل نامعتبر است");
+import ir.api.sdk.services.CheckEmailService;
+
+var result = CheckEmailService.post("info@api.ir");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "ایمیل معتبر است" : "ایمیل معتبر نیست");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+### وب سرویس تشخیص IP ایرانی — IPIsIran
+
+تشخیص ایرانی بودن IP کاربر.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `ip` | رشته | بله | نشانی IP نسخه‌ی ۴ | `192.168.1.1` |
+
+</div>
+
+```java
+import ir.api.sdk.services.IPIsIranService;
+
+var result = IPIsIranService.post("192.168.1.1");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "آی‌پی ایرانی است" : "آی‌پی ایرانی نیست");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+### وب سرویس دریافت IP برنامه (کلاینت) — MyIP
+
+دریافت IP برنامه برای بررسی اتصال و تنظیم محدودیت IP کلیدها.
+
+این سرویس ورودی ندارد.
+
+</div>
+
+```java
+import ir.api.sdk.services.MyIPService;
+
+var result = MyIPService.post();
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+"5.212.154.19"
+```
+
+<div dir="rtl">
+
+**نکته:** از این مقدار برای تنظیم «محدودیت IP» کلید در پنل استفاده کنید.
+
+### استعلام شبا با شماره حساب — BankAccountInfo
+
+استعلام شماره شبای متعلق به یک شماره حساب بانکی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `accountNumber` | رشته | بله | شماره حساب بانکی | `3022.100.18878774.1` |
+| `bankCode` | رشته | خیر | کد سه‌رقمی بانک؛ فهرست کدها در نکته آمده است | `012` |
+
+</div>
+
+```java
+import ir.api.sdk.services.BankAccountInfoService;
+
+var result = BankAccountInfoService.post("3022.100.18878774.1");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().iban());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "iban": "IR820540102680020817909002",
+  "active": true,
+  "owners": [
+    "..."
+  ]
 }
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### IPIsIran
+**نکته:** کد بانک‌ها: مرکزی 010، صنعت و معدن 011، ملت 012، رفاه 013، مسکن 014، سپه 015، کشاورزی 016، ملی 017، تجارت 018، صادرات 019، توسعه صادرات 020، پست بانک 021، توسعه تعاون 022، کارآفرین 053، پارسیان 054، اقتصاد نوین 055، سامان 056، پاسارگاد 057، سرمایه 058، سینا 059، مهر ایران 060، شهر 061، آینده 062، گردشگری 064، دی 066، ایران زمین 069، رسالت 070، ملل 075 و خاورمیانه 080.
 
-ایرانی بودن IP کاربر.
+### استعلام مشخصات کارت بانکی — BankCardInfo
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام نام دارنده، شماره شبا و شماره حساب از شماره کارت.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `ip` | `String` | بله | آی‌پی ورژن ۴ | `192.168.1.1` |
+| `cardNumber` | رشته | بله | شماره کارت بانکی ۱۶ رقمی | `6037990000000000` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = IPIsIranService.post("5.212.154.19");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "IP ایرانی است" : "IP ایرانی نیست");
+import ir.api.sdk.services.BankCardInfoService;
+
+var result = BankCardInfoService.post("6037990000000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().name() + " | " + result.data().iban());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "name": "امیر تبریزی",
+  "iban": "IR820540102680020817909002",
+  "accountNumber": "122.344.1234567890.1"
 }
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### MyIP
+**نکته:** شماره کارت را بدون فاصله بفرستید.
 
-دریافت IP برنامه برای بررسی اتصال و تنظیم محدودیت IP روی کلیدها. بدون ورودی.
+### استعلام نام مالک کارت بانکی — CardInfo
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام نام صاحب یک کارت بانکی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| — | — | — | این سرویس ورودی ندارد | — |
+| `cardNumber` | رشته | بله | شماره کارت بانکی ۱۶ رقمی | `6037990000000000` |
+
+</div>
 
 ```java
-ApiResult<String> r = MyIPService.post();
-if (r.success() && r.data() != null) {
-    System.out.println("IP سرور شما: " + r.data());
+import ir.api.sdk.services.CardInfoService;
+
+var result = CardInfoService.post("6037990000000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().name());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "name": "بانک ملت"
 }
 ```
 
-نمونه‌ی `data`: `"5.212.154.19"`
+<div dir="rtl">
 
-نکته: مقدار برگشتی را برای تنظیم محدودیت IP کلید در پنل `https://p.api.ir` استفاده کنید.
+**نکته:** شماره کارت را بدون فاصله بفرستید.
 
-### BankAccountInfo
+### سرویس تبدیل کارت به شبا — CardToIban
 
-دریافت شبای متعلق به یک شماره حساب.
+دریافت مشخصات شبای یک کارت بانکی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `accountNumber` | `String` | بله | شماره حساب بانکی | `3022.100.18878774.1` |
-| `bankCode` | `String` | خیر | کد بانک (مرکزی=010 ملت=012 ملی=017 تجارت=018 … فهرست کامل در Javadoc) | `012` |
+| `cardNumber` | رشته | بله | شماره کارت بانکی ۱۶ رقمی | `6037990000000000` |
+
+</div>
 
 ```java
-ApiResult<BankAccountInfoService.BankAccountInfoData> r = BankAccountInfoService.post("3022.100.18878774.1", "012");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().iban() + " - فعال: " + r.data().active());
+import ir.api.sdk.services.CardToIbanService;
+
+var result = CardToIbanService.post("6037990000000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().iban() + " | " + result.data().bankName());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "name": "علی رضایی",
+  "iban": "IR820540102680020817909002",
+  "bankName": "بانک ملت"
 }
 ```
 
-نمونه‌ی `data`: `{ "iban": "IR820540102680020817909002", "active": true, "owners": ["مالک ۱", "مالک ۲"] }`
+<div dir="rtl">
 
-نکته: اگر `bankCode` را ندهید (overload تک‌پارامتری)، این کلید اصلاً در بدنه ارسال نمی‌شود.
+**نکته:** شماره کارت را بدون فاصله بفرستید.
 
-### BankCardInfo
+### استعلام نام دارنده شبا — IbanInfo
 
-نام دارنده، شبا و شماره حساب از شماره کارت.
+استعلام نام شخص، نام بانک و فعال بودن شبا.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `cardNumber` | `String` | بله | شماره کارت | `6037990000000000` |
+| `iban` | رشته | بله | شماره شبا ۲۶ نویسه‌ای با پیشوند IR | `IR820540102680020817909002` |
+
+</div>
 
 ```java
-ApiResult<BankCardInfoService.BankCardInfoData> r = BankCardInfoService.post("6037990000000000");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name() + " / " + r.data().iban() + " / " + r.data().accountNumber());
+import ir.api.sdk.services.IbanInfoService;
+
+var result = IbanInfoService.post("IR820540102680020817909002");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().name() + " | " + result.data().bankName());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "name": "علی رضایی",
+  "bankName": "بانک ملت",
+  "active": true
 }
 ```
 
-نمونه‌ی `data`: `{ "name": "امیر تبریزی", "iban": "IR820540102680020817909002", "accountNumber": "122.344.1234567890.1" }`
+<div dir="rtl">
 
-### CardInfo
+### استعلام شخص حقوقی — CompanyInfo
 
-نام صاحب کارت بانکی.
+استعلام اطلاعات ثبتی شخص حقوقی با شناسه ملی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `cardNumber` | `String` | بله | شماره کارت بانکی | `6037990000000000` |
+| `nationalID` | رشته | بله | شناسه ملی شرکت | `14007650912` |
+
+</div>
 
 ```java
-ApiResult<CardInfoService.CardInfoData> r = CardInfoService.post("6037990000000000");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name());
+import ir.api.sdk.services.CompanyInfoService;
+
+var result = CompanyInfoService.post("14007650912");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().name() + " | " + result.data().registerDate());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "companyType": "شرکت سهامی خاص",
+  "name": "شرکت نمونه",
+  "nationalID": 14000567890,
+  "registerNumber": 12345,
+  "registerDate": "1400/01/01",
+  "active": true,
+  "address": "تهران، خیابان انقلاب، پلاک 12",
+  "postalCode": "1234567890",
+  "province": "تهران",
+  "city": "تهران",
+  "endDate": "..."
 }
 ```
 
-نمونه‌ی `data`: `{ "name": "بانک ملت" }`
+<div dir="rtl">
 
-### CardToIban
+### استعلام اعضای هیئت مدیره — CompanyMembers
 
-مشخصات شبای یک کارت بانکی.
+فهرست اعضای هیئت مدیره و سهامداران شرکت با سمت‌ها.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `cardNumber` | `String` | بله | شماره کارت بانکی | `6037990000000000` |
+| `nationalID` | رشته | بله | شناسه ملی شرکت | `14007650912` |
+
+</div>
 
 ```java
-ApiResult<CardToIbanService.CardToIbanData> r = CardToIbanService.post("6037990000000000");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name() + " / " + r.data().iban() + " / " + r.data().bankName());
+import ir.api.sdk.services.CompanyMembersService;
+
+var result = CompanyMembersService.post("14007650912");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().boardMembers()) {
+    System.out.println(item.roleName());
 }
 ```
 
-نمونه‌ی `data`: `{ "name": "علی رضایی", "iban": "IR820540102680020817909002", "bankName": "بانک ملت" }`
+<div dir="rtl">
 
-### IbanInfo
+نمونه‌ی <code dir="ltr">data()</code>:
 
-نام شخص، نام بانک و فعال بودن شبا.
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `iban` | `String` | بله | شماره شبا ۲۶ رقمی به فرمت IR000000000000000000000000 | `IR820540102680020817909002` |
-
-```java
-ApiResult<IbanInfoService.IbanInfoData> r = IbanInfoService.post("IR820540102680020817909002");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name() + " / " + r.data().bankName() + " / فعال: " + r.data().active());
-}
-```
-
-نمونه‌ی `data`: `{ "name": "علی رضایی", "bankName": "بانک ملت", "active": true }`
-
-### CompanyInfo
-
-اطلاعات ثبتی شخص حقوقی با شناسه ملی.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalID` | `String` | بله | شناسه ملی شرکت | `14007650912` |
-
-```java
-ApiResult<CompanyInfoService.CompanyInfoData> r = CompanyInfoService.post("14007650912");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name() + " (" + r.data().companyType() + ") - فعال: " + r.data().active());
-}
-```
-
-نمونه‌ی `data`: `{ "companyType": "شركت سهامي خاص", "name": "شرکت نمونه", "nationalID": 14000567890, "registerNumber": 12345, "registerDate": "1400/01/01", "active": true, "address": "...", "postalCode": "1234567890", "province": "تهران", "city": "تهران", "endDate": null }`
-
-### CompanyMembers
-
-اعضای هیئت مدیره و سهامداران شرکت.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalID` | `String` | بله | شناسه ملی شرکت | `14007650912` |
-
-```java
-ApiResult<CompanyMembersService.CompanyMembersData> r = CompanyMembersService.post("14007650912");
-if (r.success() && r.data() != null && r.data().boardMembers() != null) {
-    for (var m : r.data().boardMembers()) {
-        System.out.println(m.firstName() + " " + m.lastName() + " - " + m.roleName());
+```json
+{
+  "boardMembers": [
+    {
+      "nationalID": "0010007700",
+      "firstName": "علی",
+      "lastName": "رضایی",
+      "roleCode": 1,
+      "roleName": "مدیرعامل"
     }
-}
-```
-
-نمونه‌ی `data`: `{ "boardMembers": [{ "nationalID": "0010007700", "firstName": "علی", "lastName": "رضایی", "roleCode": 1, "roleName": "مدیرعامل" }], "shareHolders": [{ "nationalID": "0010007700", "firstName": "علی", "lastName": "رضایی", "percentage": 0.1 }] }`
-
-### CompanyNewspapers
-
-آگهی‌های روزنامه‌ی رسمی و محلی شرکت‌ها. `data` یک **لیست** است.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalID` | `String` | بله | شناسه ملی شرکت | `14007650912` |
-
-```java
-ApiResult<List<CompanyNewspapersService.CompanyNewspaper>> r = CompanyNewspapersService.post("14007650912");
-if (r.success() && r.data() != null) {
-    for (var n : r.data()) {
-        System.out.println(n.publicationDate() + " - " + n.title());
+  ],
+  "shareHolders": [
+    {
+      "nationalID": "0010007700",
+      "firstName": "علی",
+      "lastName": "رضایی",
+      "percentage": 0.1
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `[{ "newsID": 127530479, "title": "...", "nationalID": "14007650912", "description": "...", "capital": 500000000, "publicationDate": "1404/01/01", "number": "12345", "city": "تهران", "page": 24, "letterDate": "1404/01/02", "letterNumber": "..." }]`
+<div dir="rtl">
 
-### CompanySignatories
+### استعلام اگهی های روزنامه رسمی — CompanyNewspapers
 
-فهرست دارندگان حق امضا طبق روزنامه‌ی رسمی.
+استعلام آگهی‌های منتشرشده‌ی شرکت در روزنامه‌های رسمی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalID` | `String` | بله | شناسه ملی شرکت | `14000567890` |
+| `nationalID` | رشته | بله | شناسه ملی شرکت | `14007650912` |
+
+</div>
 
 ```java
-ApiResult<CompanySignatoriesService.CompanySignatoriesData> r = CompanySignatoriesService.post("14000567890");
-if (r.success() && r.data() != null && r.data().signholders() != null) {
-    for (var s : r.data().signholders().obligatorySignature()) {
-        System.out.println(s.name() + " - " + s.title());
+import ir.api.sdk.services.CompanyNewspapersService;
+
+var result = CompanyNewspapersService.post("14007650912");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data()) {
+    System.out.println(item.title());
+}
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+[
+  {
+    "newsID": 127530479,
+    "title": "14007650912",
+    "nationalID": "14007650912",
+    "description": "به استناد صورتجلسه هییت مدیره مورخ 1400/9/9 تصمیمات ذیل اتخاذ شد...",
+    "capital": 500000000,
+    "publicationDate": "1404/01/01",
+    "number": "12345",
+    "city": "تهران",
+    "page": 24,
+    "letterDate": "1404/01/02",
+    "letterNumber": "140330919101129712"
+  }
+]
+```
+
+<div dir="rtl">
+
+**نکته:** فهرست ممکن است خالی باشد.
+
+### استعلام صاحبین حق امضا شرکت‌ها — CompanySignatories
+
+فهرست صاحبان حق امضای شرکت طبق روزنامه رسمی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalID` | رشته | بله | شناسه ملی شرکت | `14000567890` |
+
+</div>
+
+```java
+import ir.api.sdk.services.CompanySignatoriesService;
+
+var result = CompanySignatoriesService.post("14000567890");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().title());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "allowedTopics": "کلیه اوراق اسناد بهادار تعهد آور شرکت ...",
+  "signholders": {
+    "obligatorySignature": [
+      {
+        "name": "علی رضایی",
+        "title": "مدیرعامل",
+        "obligatoryStatus": true,
+        "personID": "0010007700"
+      }
+    ],
+    "normalSignature": [
+      {
+        "name": "مریم حسینی",
+        "title": "مدیر مالی",
+        "normalStatus": true,
+        "personID": "0010007701"
+      }
+    ],
+    "obligatoryAndNormalSignature": [
+      {
+        "name": "حسن کاظمی",
+        "title": "عضو هیئت مدیره",
+        "personID": "0010007702"
+      }
+    ]
+  },
+  "signatureFullText": "کلیه اوراق اسناد بهادار تعهد آور شرکت از قبیل چک سفته بروات قراردادها عقود اسلامی همچنین کلیه نامه‌های عادی اداری با امضا ...",
+  "newspaperDate": "2025-01-01T00:00:00",
+  "newsletterDate": "2025-01-02T00:00:00",
+  "title": "دیجی یکالا",
+  "boardMembers": [
+    {
+      "startDate": "2025-01-01T00:00:00",
+      "endDate": "2025-12-31T00:00:00",
+      "byNewsID": 3001,
+      "person": {
+        "title": "علی رضایی",
+        "nationalCode": "0055454333"
+      },
+      "position": {
+        "title": "مدیر عامل و عضو هییت مدیره",
+        "firstRole": "عضو هیئت مدیره",
+        "secondRole": "مدیرعامل"
+      }
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `{ "allowedTopics": "...", "signholders": { "obligatorySignature": [...], "normalSignature": [...], "obligatoryAndNormalSignature": [...] }, "signatureFullText": "...", "newspaperDate": "...", "newsletterDate": "...", "title": "...", "boardMembers": [{ "startDate": "...", "endDate": "...", "byNewsID": 3001, "person": { "title": "علی رضایی", "nationalCode": "0055454333" }, "position": { "title": "...", "firstRole": "...", "secondRole": "..." } }] }`
+<div dir="rtl">
 
-### TaxRecords
+### استعلام پرونده ها مالیاتی — TaxRecords
 
-پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص حقیقی یا حقوقی.
+استعلام پرونده‌های مالیاتی و وضعیت ثبت‌نام اشخاص حقیقی و حقوقی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `inquiryCode` | `String` | بله | شماره ملی حقیقی / شناسه ملی حقوقی / شماره فراگیر / شماره رهگیری / شماره اقتصادی | `14007650912` |
+| `inquiryCode` | رشته | بله | شماره ملی، شناسه ملی، شماره فراگیر، شماره رهگیری یا شماره اقتصادی | `14007650912` |
+
+</div>
 
 ```java
-ApiResult<TaxRecordsService.TaxRecordsData> r = TaxRecordsService.post("14007650912");
-if (r.success() && r.data() != null && r.data().records() != null) {
-    for (var rec : r.data().records()) {
-        System.out.println(rec.name() + " - " + rec.registrationStatus());
+import ir.api.sdk.services.TaxRecordsService;
+
+var result = TaxRecordsService.post("14007650912");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().records()) {
+    System.out.println(item.name());
+}
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "records": [
+    {
+      "name": "شرکت سهامی پتروپارس",
+      "economicCode": "14000567890",
+      "registrationStatus": "فعال",
+      "registrationStep": "گام 4"
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `{ "records": [{ "name": "شرکت سهامی پتروپارس", "economicCode": "14000567890", "registrationStatus": "فعال", "registrationStep": "گام 4" }] }`
+<div dir="rtl">
 
-### GeoToAddress
+### تبدیل لوکیشن به آدرس — GeoToAddress
 
-استان، شهر و آدرس از مختصات جغرافیایی.
+تبدیل مختصات جغرافیایی به استان، شهر و آدرس.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `latitude` | `double` | بله | Latitude | `35.6892` |
-| `longitude` | `double` | بله | Longitude | `51.389` |
+| `latitude` | عدد اعشاری | بله | مختصات Latitude | `35.6892` |
+| `longitude` | عدد اعشاری | بله | مختصات Longitude | `51.389` |
+
+</div>
 
 ```java
-ApiResult<GeoToAddressService.GeoToAddressData> r = GeoToAddressService.post(35.6892, 51.389);
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().province() + " / " + r.data().city() + " / " + r.data().address());
+import ir.api.sdk.services.GeoToAddressService;
+
+var result = GeoToAddressService.post(35.6892, 51.389);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().city() + " | " + result.data().address());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "province": "تهران",
+  "city": "تهران",
+  "address": "تهران، خیابان انقلاب، پلاک 12"
 }
 ```
 
-نمونه‌ی `data`: `{ "province": "تهران", "city": "تهران", "address": "تهران، خیابان انقلاب، پلاک 12" }`
+<div dir="rtl">
 
-### PostalCodeInfo
+### سرویس استعلام کدپستی — PostalCodeInfo
 
-آدرس دقیق یک کد پستی از پست.
+استعلام آدرس دقیق یک کد پستی از پست.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `postalCode` | `String` | بله | کد پستی | `1234567890` |
+| `postalCode` | رشته | بله | کد پستی ۱۰ رقمی | `1234567890` |
+
+</div>
 
 ```java
-ApiResult<PostalCodeInfoService.PostalCodeInfoData> r = PostalCodeInfoService.post("1234567890");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().address());
+import ir.api.sdk.services.PostalCodeInfoService;
+
+var result = PostalCodeInfoService.post("1234567890");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().address());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "province": "تهران",
+  "city": "تهران",
+  "town": "مرکز",
+  "district": "1",
+  "street": "انقلاب",
+  "street2": "12",
+  "number": "10",
+  "floor": "1",
+  "sideFloor": "شرقی",
+  "buildingName": "ساختمان نمونه",
+  "description": "بدون توضیح",
+  "address": "تهران تهران خیابان استاد مطهری ..."
 }
 ```
 
-نمونه‌ی `data`: `{ "province": "تهران", "city": "تهران", "town": "مرکز", "district": "1", "street": "انقلاب", "street2": "12", "number": "10", "floor": "1", "sideFloor": "شرقی", "buildingName": "...", "description": "...", "address": "..." }`
+<div dir="rtl">
 
-### PostalCodePro
+### سرویس استعلام کدپستی نسخه Pro — PostalCodePro
 
-آدرس دقیق کد پستی به‌همراه لوکیشن.
+استعلام آدرس دقیق کد پستی به‌همراه موقعیت جغرافیایی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `postalCode` | `String` | بله | کد پستی | `1234567890` |
+| `postalCode` | رشته | بله | کد پستی ۱۰ رقمی | `1234567890` |
+
+</div>
 
 ```java
-ApiResult<PostalCodeProService.PostalCodeProData> r = PostalCodeProService.post("1234567890");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().address() + " (" + r.data().lat() + ", " + r.data().longitude() + ")");
+import ir.api.sdk.services.PostalCodeProService;
+
+var result = PostalCodeProService.post("1234567890");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().address() + " | " + result.data().mapUrl());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "province": "تهران",
+  "city": "تهران",
+  "town": "مرکز",
+  "district": "1",
+  "street": "انقلاب",
+  "street2": "12",
+  "number": "10",
+  "floor": "1",
+  "sideFloor": "شرقی",
+  "buildingName": "ساختمان نمونه",
+  "description": "بدون توضیح",
+  "address": "تهران تهران خیابان استاد مطهری ...",
+  "mapUrl": "https://maps.google.com/?q==34.6892,55.3890",
+  "lat": 35.6892,
+  "long": 51.389
 }
 ```
 
-نمونه‌ی `data`: `{ ...فیلدهای PostalCodeInfo..., "mapUrl": "https://maps.google.com/?q=...", "lat": 35.6892, "long": 51.389 }`
+<div dir="rtl">
 
-نکته: کلید JSON `long` در جاوا کلمه‌ی رزروشده است؛ در رکورد با نام `longitude()` خوانده می‌شود.
+### سرویس رهیگیری بسته پستی — PostalTracking
 
-### PostalTracking
+پیگیری وضعیت و رویدادهای مرسوله‌ی پستی با کد رهگیری.
 
-وضعیت و رویدادهای مرسوله با کد رهگیری.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `trackingCode` | `String` | بله | کد رهگیری مرسوله | `1234567890` |
+| `trackingCode` | رشته | بله | کد رهگیری مرسوله | `1234567890` |
+
+</div>
 
 ```java
-ApiResult<PostalTrackingService.PostalTrackingData> r = PostalTrackingService.post("1234567890");
-if (r.success() && r.data() != null && r.data().details() != null) {
-    for (var d : r.data().details()) {
-        System.out.println(d.date() + " " + d.time() + " - " + d.event());
+import ir.api.sdk.services.PostalTrackingService;
+
+var result = PostalTrackingService.post("1234567890");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().details()) {
+    System.out.println(item.event());
+}
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "postType": "سفارشی",
+  "sourcePostOffice": "دفتر پست مرکزی تهران",
+  "source": "تهران",
+  "destination": "مشهد",
+  "senderName": "علی رضایی",
+  "receiverName": "سارا احمدی",
+  "sourcePostalCode": "1234567890",
+  "destinationPostalCode": "0987654321",
+  "weight": "500 گرم",
+  "totalAmount": "150000 ریال",
+  "details": [
+    {
+      "date": "1403/01/15",
+      "event": "تحویل در مرکز پستی",
+      "id": "123456",
+      "postalNode": "تهران، مرکز پستی شمال",
+      "time": "14:30"
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `{ "postType": "سفارشی", "sourcePostOffice": "...", "source": "تهران", "destination": "مشهد", "senderName": "...", "receiverName": "...", "sourcePostalCode": "...", "destinationPostalCode": "...", "weight": "500 گرم", "totalAmount": "150000 ریال", "details": [{ "date": "1403/01/15", "event": "...", "id": "123456", "postalNode": "...", "time": "14:30" }] }`
+<div dir="rtl">
 
-### PostalCodeLocation
+**نکته:** فیلد `details` فهرست رویدادهای مسیر مرسوله است.
 
-لوکیشن یک کد پستی.
+### سرویس دریافت لوکیشن با کدپستی — PostalCodeLocation
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+دریافت موقعیت جغرافیایی یک کد پستی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `postalCode` | `String` | بله | کد پستی | `1234567890` |
+| `postalCode` | رشته | بله | کد پستی ۱۰ رقمی | `1234567890` |
+
+</div>
 
 ```java
-ApiResult<PostalCodeLocationService.PostalCodeLocationData> r = PostalCodeLocationService.post("1234567890");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().lat() + ", " + r.data().longitude() + " - " + r.data().mapUrl());
+import ir.api.sdk.services.PostalCodeLocationService;
+
+var result = PostalCodeLocationService.post("1234567890");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().mapUrl());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "mapUrl": "https://maps.google.com/?q=34.6892,55.3890",
+  "lat": 35.6892,
+  "long": 51.389
 }
 ```
 
-نمونه‌ی `data`: `{ "mapUrl": "https://maps.google.com/?q=34.6892,55.3890", "lat": 35.6892, "long": 51.389 }`
+<div dir="rtl">
 
-### ChatGPT
+### وب سرویس Chat GPT — ChatGPT
 
-دسترسی به GPT نسخه ۴.
+دسترسی به GPT نسخه ۴ برای پردازش متن.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `command` | `String` | بله | دستور | `GenerateSummary` |
-| `data` | `String` | بله | متن ورودی برای پردازش | `متن نمونه برای پردازش` |
-| `temperature` | `double` | خیر | میزان خلاقیت پاسخ (پیش‌فرض `1`) | `1` |
+| `command` | رشته | بله | نام دستور | `GenerateSummary` |
+| `data` | رشته | بله | متن ورودی | `متن نمونه برای پردازش` |
+| `temperature` | عدد اعشاری | خیر | مقدار temperature مدل، عدد اعشاری | `1` |
 
-مهلت پیش‌فرض: **۱۲۰ ثانیه** — تولید متن با هوش مصنوعی، پردازش زمان‌بر.
+</div>
 
 ```java
-ApiResult<String> r = ChatGPTService.post("GenerateSummary", "متن نمونه برای پردازش");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data());
+import ir.api.sdk.services.ChatGPTService;
+
+var result = ChatGPTService.post("GenerateSummary", "متن نمونه برای پردازش");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+"..."
+```
+
+<div dir="rtl">
+
+**نکته:** در `command` نام دستور (مانند `GenerateSummary`) و در `data` متن ورودی را بفرستید.
+
+### تبدیل متن به صوت با هوش مصنوعی بومی — TextToSpeech
+
+تبدیل متن کوتاه به صوت با هوش مصنوعی بومی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `text` | رشته | بله | متن کوتاه برای تبدیل به صوت | `سلام، خوش آمدید` |
+| `male` | بولی | بله | صدای گوینده‌ی آقا `true` و خانم `false` | `true` |
+| `ttsEngine` | عدد صحیح | بله | موتور تبدیل؛ مقدارها در نکته آمده است | `1` |
+
+</div>
+
+```java
+import ir.api.sdk.services.TextToSpeechService;
+
+var result = TextToSpeechService.post("سلام، خوش آمدید", true, 1);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+"..."
+```
+
+<div dir="rtl">
+
+**نکته:** مقدارهای `ttsEngine`: موتور هوشمند = ۱، موتور با هوش مصنوعی بومی = ۲ و هوش مصنوعی خارجی = ۳.
+
+### استعلام سامانه ثنا — Sana
+
+استعلام داشتن یا نداشتن شماره ثنا برای شخص حقیقی یا حقوقی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی یا شناسه ملی | `0010007700` |
+| `isCompany` | بولی | بله | شخص حقوقی `true` و شخص حقیقی `false` | `false` |
+
+</div>
+
+```java
+import ir.api.sdk.services.SanaService;
+
+var result = SanaService.post("0010007700", false);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data() ? "ثبت‌نام ثنا دارد" : "ثبت‌نام ثنا ندارد");
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+true
+```
+
+<div dir="rtl">
+
+**نکته:** برای شخص حقوقی، `true` را در `isCompany` بدهید.
+
+### استعلام تعداد چک برگشتی — UnpaidCheque
+
+استعلام تعداد و مبلغ چک‌های برگشتی (سطح ۲).
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+
+</div>
+
+```java
+import ir.api.sdk.services.UnpaidChequeService;
+
+var result = UnpaidChequeService.post("0010007700");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().count() + " | " + result.data().sumAmount());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "count": 0,
+  "sumAmount": 250000000,
+  "sumBouncedAmount": 250000000
 }
 ```
 
-نمونه‌ی `data`: رشته‌ی پاسخ مدل
+<div dir="rtl">
 
-### TextToSpeech
+**نکته:** این سرویس به کسب‌وکارهای سطح ۲ ارائه می‌شود.
 
-تبدیل متن کوتاه به صوت با هوش مصنوعی بومی؛ سازگار با اینترنت ملی.
+### استعلام تعداد چک برگشتی Lite — UnpaidChequeLite
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام فقط تعداد چک‌های برگشتی فرد.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `text` | `String` | بله | متن پیام | `برای حضور در هر باشگاه ...` |
-| `male` | `boolean` | بله | صدای گوینده آقا باشد یا خیر؟ | `true` |
-| `ttsEngine` | `int` | بله | موتور هوشمند=1 موتور با هوش مصنوعی بومی=2 هوش مصنوعی خارجی=3 | `1` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
 
-مهلت پیش‌فرض: **۱۲۰ ثانیه** — تولید صوت با هوش مصنوعی، پردازش زمان‌بر.
+</div>
 
 ```java
-ApiResult<String> r = TextToSpeechService.post("سلام، خوش آمدید", true, 1);
-if (r.success() && r.data() != null) {
-    String audio = r.data();
+import ir.api.sdk.services.UnpaidChequeLiteService;
+
+var result = UnpaidChequeLiteService.post("0010007700");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().count());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "count": 0
 }
 ```
 
-نمونه‌ی `data`: رشته (مطابق OpenAPI از نوع `string`)
+<div dir="rtl">
 
-### Sana
+### استعلام تعداد چک برگشتی پرو — UnpaidChequePro
 
-داشتن یا نداشتن شماره ثنا.
+استعلام تعداد، مبلغ و فهرست چک‌های برگشتی با شعبه.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
-| `isCompany` | `boolean` | بله | حقوقی یا حقیقی (پیش‌فرض `false`) | `false` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+
+</div>
 
 ```java
-ApiResult<Boolean> r = SanaService.post("0010007700");
-if (r.success()) {
-    System.out.println(Boolean.TRUE.equals(r.data()) ? "ثنا دارد" : "ثنا ندارد");
+import ir.api.sdk.services.UnpaidChequeProService;
+
+var result = UnpaidChequeProService.post("0010007700");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().chequeList()) {
+    System.out.println(item.amount());
 }
 ```
 
-نمونه‌ی `data`: `true`
+<div dir="rtl">
 
-### UnpaidCheque
+نمونه‌ی <code dir="ltr">data()</code>:
 
-تعداد و مبلغ چک‌های برگشتی (سطح ۲).
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-
-```java
-ApiResult<UnpaidChequeService.UnpaidChequeData> r = UnpaidChequeService.post("0010007700");
-if (r.success() && r.data() != null) {
-    System.out.println("تعداد: " + r.data().count() + " - جمع مبلغ: " + r.data().sumAmount());
-}
-```
-
-نمونه‌ی `data`: `{ "count": 0, "sumAmount": 250000000, "sumBouncedAmount": 250000000 }`
-
-### UnpaidChequeLite
-
-فقط تعداد چک‌های برگشتی.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-
-```java
-ApiResult<UnpaidChequeLiteService.UnpaidChequeLiteData> r = UnpaidChequeLiteService.post("0010007700");
-if (r.success() && r.data() != null) {
-    System.out.println("تعداد چک برگشتی: " + r.data().count());
-}
-```
-
-نمونه‌ی `data`: `{ "count": 0 }`
-
-### UnpaidChequePro
-
-تعداد، مبلغ و لیست چک‌های برگشتی با اطلاعات شعبه (فقط شرکت‌ها و سازمان‌ها).
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-
-```java
-ApiResult<UnpaidChequeProService.UnpaidChequeProData> r = UnpaidChequeProService.post("0010007700");
-if (r.success() && r.data() != null && r.data().chequeList() != null) {
-    for (var c : r.data().chequeList()) {
-        System.out.println(c.chequeNumber() + " - " + c.amount() + " - " + c.dishonorReason());
+```json
+{
+  "nationalCode": "0012345678",
+  "legalId": "10101234567",
+  "name": "رضا محمدی",
+  "count": 0,
+  "chequeList": [
+    {
+      "accountNumber": "IR120180000000123456789012",
+      "amount": "250000000",
+      "bouncedAmount": "250000000",
+      "bankCode": "18",
+      "branchCode": "00125",
+      "branchDescription": "بانک تجارت - شعبه مرکزی",
+      "dishonoringBranchName": "بانک تجارت - شعبه ولیعصر",
+      "dishonorReason": "حساب دارای کسری موجودی است.",
+      "branchCodeBounced": "00151",
+      "chequeDate": "14030120",
+      "backDate": "14030122",
+      "chequeID": "1234567890123456",
+      "chequeNumber": "0001234567"
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `{ "nationalCode": "0012345678", "legalId": "10101234567", "name": "رضا محمدی", "count": 0, "chequeList": [{ "accountNumber": "...", "amount": "250000000", "bouncedAmount": "250000000", "bankCode": "18", "branchCode": "00125", "branchDescription": "...", "dishonoringBranchName": "...", "dishonorReason": "...", "branchCodeBounced": "00151", "chequeDate": "14030120", "backDate": "14030122", "chequeID": "...", "chequeNumber": "0001234567" }] }`
+<div dir="rtl">
 
-### ChequeColor
+**نکته:** این سرویس به شرکت‌ها و سازمان‌ها ارائه می‌شود.
 
-وضعیت رنگی اعتبار صادرکننده‌ی چک.
+### استعلام رنگ چک صیادی — ChequeColor
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام رنگ چک صیادی برای سنجش ریسک معامله.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
-| `isCompany` | `boolean` | بله | حقوقی یا حقیقی (پیش‌فرض `false`) | `false` |
+| `nationalCode` | رشته | بله | کد ملی یا شناسه ملی | `0010007700` |
+| `isCompany` | بولی | بله | شخص حقوقی `true` و شخص حقیقی `false` | `false` |
+
+</div>
 
 ```java
-ApiResult<ChequeColorService.ChequeColorData> r = ChequeColorService.post("0010007700");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().chequeColor() + " (" + r.data().chequeColorCode() + ")");
+import ir.api.sdk.services.ChequeColorService;
+
+var result = ChequeColorService.post("0010007700", false);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().chequeColor());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "chequeColor": "سفید",
+  "chequeColorCode": 1
 }
 ```
 
-نمونه‌ی `data`: `{ "chequeColor": "سفید", "chequeColorCode": 1 }` — سفید=1 زرد=2 نارنجی=3 قهوه‌ای=4 قرمز=5
+<div dir="rtl">
 
-### ChequeInfo
+**نکته:** مقدارهای `chequeColorCode`: سفید = ۱، زرد = ۲، نارنجی = ۳، قهوه‌ای = ۴ و قرمز = ۵.
 
-جزئیات چک صیادی با شناسه‌ی چک.
+### استعلام مشخصات چک صیادی — ChequeInfo
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام مشخصات کامل چک صیادی با شناسه چک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `chequeID` | `String` | بله | شناسه چک صیاد | `111110010007700` |
+| `chequeID` | رشته | بله | شناسه چک صیادی | `111110010007700` |
+
+</div>
 
 ```java
-ApiResult<ChequeInfoService.ChequeInfoData> r = ChequeInfoService.post("111110010007700");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name() + " / " + r.data().iban() + " / " + r.data().chequeType());
+import ir.api.sdk.services.ChequeInfoService;
+
+var result = ChequeInfoService.post("111110010007700");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().name() + " | " + result.data().iban());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "iban": "IR820540102680020817909002",
+  "issuedDate": "1403/01/15",
+  "expirationDate": "1406/01/15",
+  "serialNumber": "12345678",
+  "seriesNumber": "987654",
+  "chequeType": "BANS",
+  "branchCode": "1026",
+  "name": "علی محمدی"
 }
 ```
 
-نمونه‌ی `data`: `{ "iban": "IR820540102680020817909002", "issuedDate": "1403/01/15", "expirationDate": "1406/01/15", "serialNumber": "12345678", "seriesNumber": "987654", "chequeType": "BANS", "branchCode": "1026", "name": "علی محمدی" }`
+<div dir="rtl">
 
-### License
+**نکته:** مقدارهای `chequeType`: عادی `BANS`، الکترونیک `CHD`، موردی `CHS` و بانکی `CHT`.
 
-اعتبار مجوز شغلی (پروانه کسب) شخصی یا شرکتی.
+### استعلام اعتبار مجوز شغلی — License
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام اعتبار مجوز شغلی (پروانه کسب) با کد پیگیری.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `trackingCode` | `String` | بله | کد پیگیری مجوز | `BL123456` |
+| `trackingCode` | رشته | بله | کد پیگیری مجوز | `BL123456` |
+
+</div>
 
 ```java
-ApiResult<LicenseService.LicenseData> r = LicenseService.post("BL123456");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().title() + " - " + r.data().fullName() + " - انقضا: " + r.data().expireDate());
+import ir.api.sdk.services.LicenseService;
+
+var result = LicenseService.post("BL123456");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().title() + " | " + result.data().expireDate());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "title": "خدمات نرم افزاری",
+  "trackingCode": "BL123456",
+  "isuuer": "اتاق اصناف",
+  "fullName": "علی رضایی",
+  "fatherName": "محمد",
+  "nationalCode": "0010007700",
+  "phone": "09120000000",
+  "issueDate": "1402/01/01",
+  "expireDate": "1402/01/01",
+  "province": "تهران",
+  "city": "تهران",
+  "address": "",
+  "postalCode": ""
 }
 ```
 
-نمونه‌ی `data`: `{ "title": "خدمات نرم افزاری", "trackingCode": "BL123456", "isuuer": "اتاق اصناف", "fullName": "علی رضایی", "fatherName": "محمد", "nationalCode": "0010007700", "phone": "09120000000", "issueDate": "1402/01/01", "expireDate": "1402/01/01", "province": "تهران", "city": "تهران", "address": "", "postalCode": "" }`
+<div dir="rtl">
 
-### MedicalLicense
+### استعلام اعتبار پروانه پزشکی — MedicalLicense
 
-اعتبار پروانه‌ی پزشکی.
+استعلام اعتبار پروانه پزشکی.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `medicalCode` | `String` | بله | کد نظام پزشکی | `BL123456` |
+| `medicalCode` | رشته | بله | کد پیگیری مجوز | `BL123456` |
 
-مهلت پیش‌فرض: **۶۰ ثانیه** — پاسخ حاوی تصویر QR به‌صورت Base64 است و حجم بیشتری دارد.
+</div>
 
 ```java
-ApiResult<MedicalLicenseService.MedicalLicenseData> r = MedicalLicenseService.post("123456");
-if (r.success() && r.data() != null && r.data().licenses() != null) {
-    for (var l : r.data().licenses()) {
-        System.out.println(l.licenseType() + " - فعال: " + l.isActive());
+import ir.api.sdk.services.MedicalLicenseService;
+
+var result = MedicalLicenseService.post("BL123456");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().firstName() + " | " + result.data().lastName());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "firstName": "علی",
+  "lastName": "محمدی",
+  "medicalCode": "123456",
+  "degree": "پزشک عمومی",
+  "city": "تهران",
+  "membershipType": "عضو اصلی",
+  "licenses": [
+    {
+      "licenseType": "مجوز فعالیت",
+      "licenseCity": "تهران",
+      "relatedDegree": "پزشک عمومی",
+      "expireDate": "1404/12/29",
+      "qrCodeBase64": "iVBORw0KGgoAAAANSUhEUgAAAAUA...",
+      "isActive": false
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `{ "firstName": "علی", "lastName": "محمدی", "medicalCode": "123456", "degree": "پزشک عمومی", "city": "تهران", "membershipType": "عضو اصلی", "licenses": [{ "licenseType": "مجوز فعالیت", "licenseCity": "تهران", "relatedDegree": "پزشک عمومی", "expireDate": "1404/12/29", "qrCodeBase64": "iVBORw0...", "isActive": false }] }`
+<div dir="rtl">
 
-### ActiveLoans
+### استعلام تسهیلات فعال بانکی — ActiveLoans
 
-تسهیلات فعال، مانده‌ی بدهی و معوقات.
+استعلام تسهیلات و وام‌های فعال، مانده بدهی و معوقات.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
+| `nationalCode` | رشته | بله | کد ملی یا شناسه ملی | `0010007700` |
+
+</div>
 
 ```java
-ApiResult<ActiveLoansService.ActiveLoansData> r = ActiveLoansService.post("0010007700");
-if (r.success() && r.data() != null) {
-    System.out.println("تعداد: " + r.data().count());
-    if (r.data().info() != null) {
-        System.out.println("مانده‌ی بدهی: " + r.data().info().debtTotalAmount());
+import ir.api.sdk.services.ActiveLoansService;
+
+var result = ActiveLoansService.post("0010007700");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().count());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "count": 3,
+  "info": {
+    "nationalCode": "0012345678",
+    "name": "علی طهرانی",
+    "totalAmount": 2500000000,
+    "debtTotalAmount": 1450000000,
+    "pastExpiredTotalAmount": 320000000,
+    "deferredTotalAmount": 180000000,
+    "suspiciousTotalAmount": 95000000,
+    "dishonored": 120000000
+  }
+}
+```
+
+<div dir="rtl">
+
+### استعلام وضعیت پاسپورت — PassportStatus
+
+استعلام اعتبار و وضعیت گذرنامه‌ی فرد.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+
+</div>
+
+```java
+import ir.api.sdk.services.PassportStatusService;
+
+var result = PassportStatusService.post("0010007700", "09120000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().passportStatus());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "hasRequest": false,
+  "requestStatus": "ثبت نشده",
+  "requestDate": "1404/01/01",
+  "postalTrackingCode": "PT123456789",
+  "hasPassport": false,
+  "passportNumber": "A12345678",
+  "issueDate": "1404/01/15",
+  "expirationDate": "1414/01/15",
+  "passportStatus": "فعال",
+  "personFound": true
+}
+```
+
+<div dir="rtl">
+
+### استعلام نمره منفی گواهینامه — DrivingScore
+
+استعلام نمره منفی گواهینامه و اجازه‌ی رانندگی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+| `licenseNumber` | رشته | بله | شماره گواهینامه | `20983905093` |
+
+</div>
+
+```java
+import ir.api.sdk.services.DrivingScoreService;
+
+var result = DrivingScoreService.post("0010007700", "09120000000", "20983905093");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().licenseNumber());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "licenseNumber": "20983905093",
+  "negativeScore": 3,
+  "drivePermission": true
+}
+```
+
+<div dir="rtl">
+
+### استعلام گواهینامه رانندگی جدید — DrivingLicense
+
+استعلام اعتبار گواهینامه رانندگی (نسخه جدید).
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `nationalCode` | رشته | بله | کد ملی یا شناسه ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120000000` |
+
+</div>
+
+```java
+import ir.api.sdk.services.DrivingLicenseService;
+
+var result = DrivingLicenseService.post("0010007700", "09120000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().licenses()) {
+    System.out.println(item.licenseType());
+}
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "licenses": [
+    {
+      "nationalCode": "0012345678",
+      "firstName": "علی",
+      "lastName": "رضایی",
+      "licenseNumber": "9901234567",
+      "licenseStatus": "تحویل به پست",
+      "licenseType": "پایه سوم",
+      "requestDate": "1404/01/01",
+      "confirmDate": "1404/01/02",
+      "issueDate": "1404/01/03",
+      "printDate": "1404/01/03",
+      "validityYears": "10",
+      "postalBarcode": "12345678901234567890"
     }
+  ]
 }
 ```
 
-نمونه‌ی `data`: `{ "count": 3, "info": { "nationalCode": "0012345678", "name": "علی طهرانی", "totalAmount": 2500000000, "debtTotalAmount": 1450000000, "pastExpiredTotalAmount": 320000000, "deferredTotalAmount": 180000000, "suspiciousTotalAmount": 95000000, "dishonored": 120000000 } }`
+<div dir="rtl">
 
-### PassportStatus
+### استعلام خدمت سربازی — MilitaryStatus
 
-اعتبار و وضعیت گذرنامه.
+استعلام وضعیت نظام وظیفه با کد ملی و تاریخ تولد.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
+| `nationalCode` | رشته | بله | کد ملی | `0012345678` |
+| `birthDate` | رشته | بله | تاریخ تولد شمسی با قالب 1370/05/20 | `1370/05/20` |
+
+</div>
 
 ```java
-ApiResult<PassportStatusService.PassportStatusData> r = PassportStatusService.post("0010007700", "09120000000");
-if (r.success() && r.data() != null) {
-    System.out.println("گذرنامه دارد: " + r.data().hasPassport() + " - وضعیت: " + r.data().passportStatus());
+import ir.api.sdk.services.MilitaryStatusService;
+
+var result = MilitaryStatusService.post("0012345678", "1370/05/20");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().isAllowed());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "isAllowed": false
 }
 ```
 
-نمونه‌ی `data`: `{ "hasRequest": false, "requestStatus": "ثبت نشده", "requestDate": "1404/01/01", "postalTrackingCode": "PT123456789", "hasPassport": false, "passportNumber": "A12345678", "issueDate": "1404/01/15", "expirationDate": "1414/01/15", "passportStatus": "فعال", "personFound": true }`
+<div dir="rtl">
 
-### DrivingScore
+### استعلام پلاک های فعال پرو — ActivePlatesPro
 
-نمرات منفی و تعداد خلافی گواهینامه.
+فهرست پلاک‌های فعال فرد فقط با کد ملی، همراه با محل شماره‌گذاری.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `mobile` | `String` | بله | شماره موبایل | `09120000000` |
-| `licenseNumber` | `String` | بله | شماره گواهینامه | `20983905093` |
+| `nationalCode` | رشته | بله | کد ملی | `0057684356` |
+
+</div>
 
 ```java
-ApiResult<DrivingScoreService.DrivingScoreData> r = DrivingScoreService.post("0010007700", "09120000000", "20983905093");
-if (r.success() && r.data() != null) {
-    System.out.println("نمره‌ی منفی: " + r.data().negativeScore() + " - تعداد خلافی: " + r.data().offenseCount());
+import ir.api.sdk.services.ActivePlatesProService;
+
+var result = ActivePlatesProService.post("0057684356");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data()) {
+    System.out.println(item.plateNumber());
 }
 ```
 
-نمونه‌ی `data`: `{ "licenseNumber": "9380904743", "negativeScore": 2, "offenseCount": 5, "rule": "-" }`
+<div dir="rtl">
 
-### DrivingLisense
+نمونه‌ی <code dir="ltr">data()</code>:
 
-اعتبار گواهینامه‌ی رانندگی (نسخه‌ی قدیم). نام سرویس و فیلدها دقیقاً با املای OpenAPI.
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+```json
+[
+  {
+    "plateID": "123456",
+    "plateStatus": {
+      "id": 1,
+      "description": "فعال"
+    },
+    "detachDate": null,
+    "plateCode": "110121111",
+    "plateNumber": "ایران 11 – 1111 ب 11",
+    "numberingPlaceCode": "10",
+    "numberingPlaceDescription": "تهران"
+  }
+]
+```
+
+<div dir="rtl">
+
+**نکته:** فهرست ممکن است خالی باشد.
+
+### استعلام پلاک های فعال — ActivePlates
+
+فهرست پلاک‌های فعال فرد با وضعیت فک و تاریخ.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
+| `nationalCode` | رشته | بله | کد ملی | `0057684356` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09121119999` |
+
+</div>
 
 ```java
-ApiResult<DrivingLisenseService.DrivingLisenseData> r = DrivingLisenseService.post("0010007700", "09120000000");
-if (r.success() && r.data() != null && r.data().lisenses() != null) {
-    for (var l : r.data().lisenses()) {
-        System.out.println(l.title() + " - " + l.lisenseNumber() + " - " + l.rahvarStatus());
-    }
+import ir.api.sdk.services.ActivePlatesService;
+
+var result = ActivePlatesService.post("0057684356", "09121119999");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data()) {
+    System.out.println(item.plateNumber());
 }
 ```
 
-نمونه‌ی `data`: `{ "lisenses": [{ "nationalCode": "0010007700", "firstName": "علی", "lastName": "رضایی", "title": "پايه سوم", "requestDate": "1404/01/01", "confirmDate": "1404/01/02", "printDate": "1404/01/03", "postalBarcode": "...", "rahvarStatus": "تحويل به پست", "lisenseNumber": "17687675", "validYears": "10" }] }`
+<div dir="rtl">
 
-### DrivingLicense
+نمونه‌ی <code dir="ltr">data()</code>:
 
-اعتبار گواهینامه‌ی رانندگی (نسخه‌ی جدید).
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی یا شناسه ملی | `0010007700` |
-| `mobile` | `String` | بله | موبایل با فرمت 09120001111 | `09120000000` |
-
-```java
-ApiResult<DrivingLicenseService.DrivingLicenseData> r = DrivingLicenseService.post("0010007700", "09120000000");
-if (r.success() && r.data() != null && r.data().licenses() != null) {
-    for (var l : r.data().licenses()) {
-        System.out.println(l.licenseType() + " - " + l.licenseNumber() + " - " + l.licenseStatus());
-    }
-}
+```json
+[
+  {
+    "nationalCode": "0057684356",
+    "plateNumber": "ایران 68 - 245 ج 12",
+    "revoked": false,
+    "revokedDate": "1401/1/1 13:23:40",
+    "revokedDescription": "شماره گذاری تهران - دارای مالک - پلاک آزاد",
+    "serialNumber": "10100448779921"
+  }
+]
 ```
 
-نمونه‌ی `data`: `{ "licenses": [{ "nationalCode": "0012345678", "firstName": "علی", "lastName": "رضایی", "licenseNumber": "9901234567", "licenseStatus": "تحويل به پست", "licenseType": "پایه سوم", "requestDate": "1404/01/01", "confirmDate": "1404/01/02", "issueDate": "1404/01/03", "printDate": "1404/01/03", "validityYears": "10", "postalBarcode": "..." }] }`
+<div dir="rtl">
 
-### MilitaryStatus
+**نکته:** فهرست ممکن است خالی باشد.
 
-وضعیت نظام وظیفه با کد ملی و تاریخ تولد.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی شخص | `0012345678` |
-| `birthDate` | `String` | بله | تاریخ تولد به فرمت yyyy/mm/dd | `1370/05/20` |
-
-```java
-ApiResult<MilitaryStatusService.MilitaryStatusData> r = MilitaryStatusService.post("0012345678", "1370/05/20");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().isAllowed() ? "مجاز" : "غیرمجاز");
-}
-```
-
-نمونه‌ی `data`: `{ "isAllowed": false }`
-
-### ActivePlates
-
-فهرست پلاک‌های فعال یک فرد. `data` یک **لیست** است.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی صاحب خودرو | `0057684356` |
-| `mobile` | `String` | بله | شماره موبایل صاحب خودرو | `09123456789` |
-
-```java
-ApiResult<List<ActivePlatesService.ActivePlate>> r = ActivePlatesService.post("0057684356", "09123456789");
-if (r.success() && r.data() != null) {
-    for (var p : r.data()) {
-        System.out.println(p.plateNumber() + " - فک شده: " + p.revoked());
-    }
-}
-```
-
-نمونه‌ی `data`: `[{ "nationalCode": "0057684356", "plateNumber": "ایران 68 - 245 ج 12", "revoked": false, "revokedDate": "1401/1/1 13:23:40", "revokedDescription": "...", "serialNumber": "10100448779921" }]`
-
-### PlateHistory
+### استعلام تاریخچه پلاک — PlateHistory
 
 تاریخچه‌ی پلاک، مدل خودرو و تاریخ نصب و فک.
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `plateNumber` | `String` | بله | پلاک به فرمت «ایران 11 – 1111 ب 11» | `ایران 11 – 1111 ب 11` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `plateNumber` | رشته | بله | پلاک خودرو | `ایران 11 – 1111 ب 11` |
+
+</div>
 
 ```java
-ApiResult<PlateHistoryService.PlateHistoryData> r = PlateHistoryService.post("0010007700", "ایران 11 – 1111 ب 11");
-if (r.success() && r.data() != null && r.data().plateHistory() != null) {
-    for (var h : r.data().plateHistory()) {
-        System.out.println(h.vehicleSystem() + " " + h.vehicleType() + " - نصب: " + h.installDate());
+import ir.api.sdk.services.PlateHistoryService;
+
+var result = PlateHistoryService.post("0010007700", "ایران 11 – 1111 ب 11");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().plateHistory()) {
+    System.out.println(item.installDate());
+}
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "plateHistory": [
+    {
+      "vehicleSystem": "پژو",
+      "vehicleType": "206 تیپ 5",
+      "installDate": "1402/01/01",
+      "detachDate": "1403/01/01",
+      "vehicleModel": "1400"
     }
+  ],
+  "description": "دارای مالک - نصب برروی وسیله",
+  "serialNumber": "123456789"
 }
 ```
 
-نمونه‌ی `data`: `{ "plateHistory": [{ "vehicleSystem": "پژو", "vehicleType": "206 تیپ 5", "installDate": "1402/01/01", "detachDate": "1403/01/01", "vehicleModel": "1400" }], "description": "...", "serialNumber": "123456789" }`
+<div dir="rtl">
 
-### VehicleCard
+**نکته:** قالب پلاک: `ایران 11 – 1111 ب 11`.
 
-اعتبار کارت خودرو و سند مالکیت. فرمت صحیح پلاک: `635ب11ایران20`
+### استعلام کارت و سند خودرو — VehicleDocument
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام وضعیت کارت خودرو و سند مالکیت.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `plateNumber` | `String` | بله | پلاک به فرمت «ایران 11 – 1111 ب 11» | `ایران 11 – 1111 ب 11` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `plateNumber` | رشته | بله | پلاک خودرو | `ایران 11 – 1111 ب 11` |
+
+</div>
 
 ```java
-ApiResult<VehicleCardService.VehicleCardData> r = VehicleCardService.post("0010007700", "ایران 11 – 1111 ب 11");
-if (r.success() && r.data() != null && r.data().cardStatus() != null) {
-    System.out.println("وضعیت کارت: " + r.data().cardStatus().description() + " - هوشمند: " + r.data().isSmart());
+import ir.api.sdk.services.VehicleDocumentService;
+
+var result = VehicleDocumentService.post("0010007700", "ایران 11 – 1111 ب 11");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().cardIssuanceDate() + " | " + result.data().documentIssuanceDate());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "cardStatus": {
+    "code": "1",
+    "description": "صادر شده"
+  },
+  "cardIssuanceDate": "1401/02/10",
+  "cardPrintDate": "1401/02/12",
+  "isSmartCard": true,
+  "cardType": {
+    "code": "1",
+    "description": "کارت هوشمند"
+  },
+  "cardPostalBarcode": "123456789012345678901234",
+  "documentStatus": 1,
+  "documentIssuanceDate": "1401/02/10",
+  "documentPrintDate": "1401/02/12",
+  "documentType": {
+    "code": "1",
+    "description": "سند تک‌برگ"
+  },
+  "documentPostalBarcode": "123456789012345678901234"
 }
 ```
 
-نمونه‌ی `data`: `{ "cardPostalBarcode": "1234567890", "cardStatus": { "id": 1, "description": "فعال" }, "cardIssuanceDate": "...", "cardPrintDate": "...", "isSmart": true, "cardType": { "id": 1, "description": "نوع A" }, "documentStatus": 1, "documentIssuanceDate": "...", "documentPrintDate": "...", "documentType": { "id": 1, "description": "نوع سند A" } }`
+<div dir="rtl">
 
-### VehicleInfo
+**نکته:** قالب پلاک: `ایران 11 – 1111 ب 11`.
 
-شماره موتور، شاسی، VIN و مدل خودرو. پلاک را از چپ به راست وارد کنید (نمونه: `11188ب12`).
+### وب سرویس معاینه فنی خودرو — TechnicalInspection
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام معاینه فنی خودرو یا موتورسیکلت و تاریخ انقضای آن.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `plateNumber` | `String` | بله | پلاک به فرمت «ایران 11 – 1111 ب 11» | `ایران 11 – 1111 ب 11` |
+| `plateNumber` | رشته | بله | پلاک خودرو یا موتورسیکلت | `ایران 11 - 1111 ب 11` |
+
+</div>
 
 ```java
-ApiResult<VehicleInfoService.VehicleInfoData> r = VehicleInfoService.post("0010007700", "ایران 11 – 1111 ب 11");
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().name() + " - مدل " + r.data().model() + " - VIN: " + r.data().vin());
+import ir.api.sdk.services.TechnicalInspectionService;
+
+var result = TechnicalInspectionService.post("ایران 11 - 1111 ب 11");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().statusDescription() + " | " + result.data().expirationDate());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "vehicle": "سواری",
+  "model": "1400",
+  "statusDescription": "معتبر",
+  "testType": "ادواری",
+  "expirationDate": "1404/05/01"
 }
 ```
 
-نمونه‌ی `data`: `{ "name": "پژو 206", "engineNumber": "MHA882UJJAJOAQ", "chassisNumber": "N9JINJWJ2NXVAI31", "vin": "UK3939028JMJ3P202", "model": 1403 }`
+<div dir="rtl">
 
-### VehicleViolation
+**نکته:** پلاک خودرو ۹ رقمی و پلاک موتورسیکلت ۱۳ رقمی است.
 
-میزان خلافی‌های خودرو.
+### وب سرویس استعلام جمعی خلافی خودرو — VehicleViolationSummary
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام جمع خلافی‌های خودرو با شناسه قبض و پرداخت.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `nationalCode` | `String` | بله | کد ملی | `0010007700` |
-| `mobile` | `String` | بله | شماره موبایل | `09120001111` |
-| `plateNumber` | `String` | بله | پلاک به فرمت «ایران 11 – 1111 ب 11» | `ایران 11 – 1111 ب 11` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120001111` |
+| `plateNumber` | رشته | بله | پلاک خودرو | `ایران 11 – 1111 ب 11` |
+
+</div>
 
 ```java
-ApiResult<VehicleViolationService.VehicleViolationData> r =
-        VehicleViolationService.post("0010007700", "09120001111", "ایران 11 – 1111 ب 11");
-if (r.success() && r.data() != null) {
-    System.out.println("تعداد: " + r.data().count() + " - مبلغ کل: " + r.data().totalAmount());
+import ir.api.sdk.services.VehicleViolationSummaryService;
+
+var result = VehicleViolationSummaryService.post("0010007700", "09120001111", "ایران 11 – 1111 ب 11");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().warningPrice() + " | " + result.data().billID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "plateChar": "ایران 11 – 1111 ب 11",
+  "priceStatus": "دارای بدهی",
+  "pageCount": 1,
+  "billID": "1100151403410",
+  "payID": "12500134",
+  "warningPrice": "2500000",
+  "inquiryPrice": "2500000",
+  "enforcementInquiryNumber": "98765"
 }
 ```
 
-نمونه‌ی `data`: `{ "violations": [{ "id": "A9F3C21B", "type": "توقف دوبله در معابر", "description": "الصاقی", "code": "2085", "price": 600000, "city": "تهران", "location": "...", "serial": "...", "dataValue": "", "barcode": "BC-784512369", "license": "552411188", "billId": "12345678", "paymentId": "987654321", "date": "1402/07/15 - 11:30", "dateEn": "...", "isPayable": true, "policemanCode": "POL-2215", "hasImage": false }], "totalAmount": 600000, "count": 1 }`
+<div dir="rtl">
 
-### NationalityStatus
+**نکته:** قالب پلاک: `ایران 11 – 1111 ب 11`. مبلغ‌ها به ریال است.
 
-اطلاعات و اعتبار کارت اتباع.
+### وب سرویس استعلام خلافی خودرو — VehicleViolation
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام خلافی‌های خودرو با جزئیات هر تخلف.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `code` | `String` | بله | کد | `121302310622` |
-| `codeType` | `int` | بله | کد شناسایی تبعه=1 فیدا=2 شناسه فراگیر ناجا=3 کد یکتا=4 | `2` |
+| `nationalCode` | رشته | بله | کد ملی | `0010007700` |
+| `mobile` | رشته | بله | شماره موبایل با قالب 09120001111 | `09120001111` |
+| `plateNumber` | رشته | بله | پلاک خودرو | `ایران 11 – 1111 ب 11` |
+
+</div>
 
 ```java
-ApiResult<NationalityStatusService.NationalityStatusData> r = NationalityStatusService.post("121302310622", 2);
-if (r.success() && r.data() != null) {
-    System.out.println(r.data().firstName() + " " + r.data().lastName() + " - " + r.data().nationalityName());
+import ir.api.sdk.services.VehicleViolationService;
+
+var result = VehicleViolationService.post("0010007700", "09120001111", "ایران 11 – 1111 ب 11");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+for (var item : result.data().warnings()) {
+    System.out.println(item.finalPrice());
 }
 ```
 
-نمونه‌ی `data`: `{ "id": 1, "uniqeCode": 12345678901234, "fidaCode": 987654321, "birthDate": "...", "birthDatePersian": "1370/01/01", "firstName": "علی", "lastName": "رضایی", "fatherName": "محمد", "grandFatherName": "حسین", "gender": 1, "provinceID": 10, "province": "تهران", "nationalityID": 1, "nationalityName": "افغانستان", "status": 1, "familyID": 1234567890, "exit": true, "identityCode": 1234567890, "relative": 0, "education": 0, "isActive": true, "deleteAt": "" }`
+<div dir="rtl">
 
-### WatterBill
+نمونه‌ی <code dir="ltr">data()</code>:
 
-وضعیت پرداخت و بدهی قبض آب. نام سرویس دقیقاً با املای OpenAPI.
+</div>
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `billID` | `String` | بله | شناسه قبض | `1100151403410` |
-
-```java
-ApiResult<WatterBillService.WatterBillData> r = WatterBillService.post("1100151403410");
-if (r.success() && r.data() != null) {
-    System.out.println("مبلغ: " + r.data().amount() + " - شناسه پرداخت: " + r.data().payID());
-}
-```
-
-نمونه‌ی `data`: `{ "amount": 150000, "billID": "1100151403410", "payID": "987654321", "date": "1404/01/01" }`
-
-### WatterBillInfo
-
-قبض آب به‌همراه مشخصات اشتراک.
-
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
-|---|---|---|---|---|
-| `billID` | `String` | بله | شناسه قبض | `1100151403410` |
-
-```java
-ApiResult<WatterBillInfoService.WatterBillInfoData> r = WatterBillInfoService.post("1100151403410");
-if (r.success() && r.data() != null) {
-    System.out.println("مبلغ: " + r.data().amount());
-    if (r.data().info() != null) {
-        System.out.println(r.data().info().ownerName() + " - " + r.data().info().address());
+```json
+{
+  "warnings": [
+    {
+      "serialNumber": "987654321",
+      "violationOccureDate": "1403/07/15",
+      "violationOccureTime": "08:45",
+      "violationDeliveryType": {
+        "description": "دوربین"
+      },
+      "violationAddress": "تهران، بزرگراه همت",
+      "violationType": {
+        "code": "2008",
+        "description": "سرعت غیرمجاز"
+      },
+      "finalPrice": "2500000",
+      "billID": "1100151403410",
+      "payID": "12500134",
+      "hasImage": "1",
+      "warningID": "1234",
+      "investigationAbility": "0",
+      "warningDetailID": "5678"
     }
+  ],
+  "plateDictation": "یازده ب یک‌صد و یازده ایران یازده",
+  "plateChar": "ایران 11 – 1111 ب 11",
+  "complaintStatus": "0",
+  "complaintDescription": null,
+  "updateDate": "1403/08/01",
+  "inquiryDate": "1403/08/02",
+  "inquiryTime": "10:30",
+  "priceStatus": "دارای بدهی",
+  "pageCount": 1,
+  "trackingCode": "123456",
+  "billID": "1100151403410",
+  "payID": "12500134",
+  "warningPrice": "2500000",
+  "inquiryPrice": "2500000",
+  "enforcementInquiryNumber": "98765",
+  "warningId": "1234",
+  "inquiryPriceDictation": "دو میلیون و پانصد هزار ریال"
 }
 ```
 
-نمونه‌ی `data`: `{ "info": { "ownerName": "...", "address": "...", "postalCode": "...", "usageType": "خانگی", "meterNumber": "987654", "fileNumber": "101", "city": "تهران", "capacity": 25, "previousReadDate": "1402/1/1", "currentReadDate": "1402/1/1", "currentConsumption": 150, "previousNumber": 1050, "currentNumber": 1150 }, "print": "...", "amount": 150000, "billID": "1100151403410", "payID": "987654321", "date": "1404/01/01" }`
+<div dir="rtl">
 
-### GasBill
+**نکته:** قالب پلاک: `ایران 11 – 1111 ب 11`. مبلغ‌ها به ریال است.
 
-وضعیت پرداخت و بدهی قبض گاز.
+### استعلام وضعیت اتباع — NationalityStatus
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+استعلام اعتبار کارت اتباع از مراجع انتظامی.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `billID` | `String` | بله | شناسه قبض | `1100151403410` |
+| `code` | رشته | بله | کد تبعه، متناسب با `codeType` | `121302310622` |
+| `codeType` | عدد صحیح | بله | نوع کد؛ مقدارها در نکته آمده است | `2` |
+
+</div>
 
 ```java
-ApiResult<GasBillService.GasBillData> r = GasBillService.post("1100151403410");
-if (r.success() && r.data() != null) {
-    System.out.println("مبلغ: " + r.data().amount() + " - شناسه پرداخت: " + r.data().payID());
+import ir.api.sdk.services.NationalityStatusService;
+
+var result = NationalityStatusService.post("121302310622", 2);
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().firstName() + " | " + result.data().lastName());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "id": 1,
+  "uniqeCode": 12345678901234,
+  "fidaCode": 987654321,
+  "birthDate": "2025-12-31T00:00:00",
+  "birthDatePersian": "1370/01/01",
+  "firstName": "علی",
+  "lastName": "رضایی",
+  "fatherName": "محمد",
+  "grandFatherName": "حسین",
+  "gender": 1,
+  "provinceID": 10,
+  "province": "تهران",
+  "nationalityID": 1,
+  "nationalityName": "افغانستان",
+  "status": 1,
+  "familyID": 1234567890,
+  "exit": true,
+  "identityCode": 1234567890,
+  "relative": 0,
+  "education": 0,
+  "isActive": true,
+  "deleteAt": ""
 }
 ```
 
-نمونه‌ی `data`: `{ "amount": 150000, "billID": "1100151403410", "payID": "987654321", "date": "1404/01/01" }`
+<div dir="rtl">
 
-### GasBillInfo
+**نکته:** مقدارهای `codeType`: کد شناسایی تبعه = ۱، فیدا = ۲، شناسه فراگیر ناجا = ۳ و کد یکتا = ۴.
 
-قبض گاز به‌همراه مشخصات اشتراک.
+### وب سرویس قبض آب — WatterBill
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+بررسی وضعیت پرداخت و بدهی قبض آب.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `billID` | `String` | بله | شناسه اشتراک | `1100151403410` |
+| `billID` | رشته | بله | شناسه قبض | `1100151403410` |
+
+</div>
 
 ```java
-ApiResult<GasBillInfoService.GasBillInfoData> r = GasBillInfoService.post("1100151403410");
-if (r.success() && r.data() != null && r.data().info() != null) {
-    System.out.println(r.data().info().ownerName() + " - مصرف دوره: " + r.data().info().currentConsumption());
+import ir.api.sdk.services.WatterBillService;
+
+var result = WatterBillService.post("1100151403410");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "amount": 150000,
+  "billID": "1100151403410",
+  "payID": "987654321",
+  "date": "1404/01/01"
 }
 ```
 
-نمونه‌ی `data`: مانند `WatterBillInfo`
+<div dir="rtl">
 
-### PowerBill
+**نکته:** املای نام سرویس همان املای رسمی OpenAPI است.
 
-وضعیت پرداخت و بدهی قبض برق.
+### وب سرویس قبض آب با جزئیات — WatterBillInfo
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+وضعیت پرداخت قبض آب به‌همراه مشخصات مشترک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `billID` | `String` | بله | شناسه قبض | `1100151403410` |
+| `billID` | رشته | بله | شناسه قبض | `1100151403410` |
+
+</div>
 
 ```java
-ApiResult<PowerBillService.PowerBillData> r = PowerBillService.post("1100151403410");
-if (r.success() && r.data() != null) {
-    System.out.println("مبلغ: " + r.data().amount() + " - شناسه پرداخت: " + r.data().payID());
+import ir.api.sdk.services.WatterBillInfoService;
+
+var result = WatterBillInfoService.post("1100151403410");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "info": {
+    "ownerName": "نسیم مطهری",
+    "address": "تهران تهران خیایان مطهری",
+    "postalCode": "1234567890",
+    "usageType": "خانگی",
+    "meterNumber": "987654",
+    "fileNumber": "101",
+    "city": "تهران",
+    "capacity": 25,
+    "previousReadDate": "1402/1/1",
+    "currentReadDate": "1402/1/1",
+    "currentConsumption": 150,
+    "previousNumber": 1050,
+    "currentNumber": 1150
+  },
+  "print": "...",
+  "amount": 150000,
+  "billID": "1100151403410",
+  "payID": "987654321",
+  "date": "1404/01/01"
 }
 ```
 
-نمونه‌ی `data`: `{ "amount": 150000, "billID": "1100151403410", "payID": "987654321", "date": "1404/01/01" }`
+<div dir="rtl">
 
-### PowerBillInfo
+**نکته:** املای نام سرویس همان املای رسمی OpenAPI است.
 
-قبض برق به‌همراه مشخصات مشترک.
+### وب سرویس قبض گاز — GasBill
 
-| نام | نوع | اجباری | توضیح | نمونه‌مقدار |
+بررسی وضعیت پرداخت و بدهی قبض گاز.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
 |---|---|---|---|---|
-| `billID` | `String` | بله | شناسه قبض | `1100151403410` |
+| `billID` | رشته | بله | شناسه قبض | `1100151403410` |
+
+</div>
 
 ```java
-ApiResult<PowerBillInfoService.PowerBillInfoData> r = PowerBillInfoService.post("1100151403410");
-if (r.success() && r.data() != null && r.data().info() != null) {
-    System.out.println(r.data().info().ownerName() + " - ظرفیت: " + r.data().info().capacity());
+import ir.api.sdk.services.GasBillService;
+
+var result = GasBillService.post("1100151403410");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "amount": 150000,
+  "billID": "1100151403410",
+  "payID": "987654321",
+  "date": "1404/01/01"
 }
 ```
 
-نمونه‌ی `data`: مانند `WatterBillInfo`
+<div dir="rtl">
+
+### وب سرویس قبض گاز با جزئیات — GasBillInfo
+
+وضعیت پرداخت قبض گاز به‌همراه مشخصات اشتراک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `billID` | رشته | بله | شناسه اشتراک | `1100151403410` |
+
+</div>
+
+```java
+import ir.api.sdk.services.GasBillInfoService;
+
+var result = GasBillInfoService.post("1100151403410");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "info": {
+    "ownerName": "نسیم مطهری",
+    "address": "تهران تهران خیایان مطهری",
+    "postalCode": "1234567890",
+    "usageType": "خانگی",
+    "meterNumber": "987654",
+    "fileNumber": "101",
+    "city": "تهران",
+    "capacity": 25,
+    "previousReadDate": "1402/1/1",
+    "currentReadDate": "1402/1/1",
+    "currentConsumption": 150,
+    "previousNumber": 1050,
+    "currentNumber": 1150
+  },
+  "print": "...",
+  "amount": 150000,
+  "billID": "1100151403410",
+  "payID": "987654321",
+  "date": "1404/01/01"
+}
+```
+
+<div dir="rtl">
+
+**نکته:** در این سرویس، `billID` شناسه اشتراک است.
+
+### وب سرویس قبض برق — PowerBill
+
+بررسی وضعیت پرداخت و بدهی قبض برق.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `billID` | رشته | بله | شناسه قبض | `1100151403410` |
+
+</div>
+
+```java
+import ir.api.sdk.services.PowerBillService;
+
+var result = PowerBillService.post("1100151403410");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "amount": 150000,
+  "billID": "1100151403410",
+  "payID": "987654321",
+  "date": "1404/01/01"
+}
+```
+
+<div dir="rtl">
+
+### وب سرویس قبض برق با جزئیات — PowerBillInfo
+
+وضعیت پرداخت قبض برق به‌همراه مشخصات مشترک.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `billID` | رشته | بله | شناسه قبض | `1100151403410` |
+
+</div>
+
+```java
+import ir.api.sdk.services.PowerBillInfoService;
+
+var result = PowerBillInfoService.post("1100151403410");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "info": {
+    "ownerName": "نسیم مطهری",
+    "address": "تهران تهران خیایان مطهری",
+    "postalCode": "1234567890",
+    "usageType": "خانگی",
+    "meterNumber": "987654",
+    "fileNumber": "101",
+    "city": "تهران",
+    "capacity": 25,
+    "previousReadDate": "1402/1/1",
+    "currentReadDate": "1402/1/1",
+    "currentConsumption": 150,
+    "previousNumber": 1050,
+    "currentNumber": 1150
+  },
+  "print": "...",
+  "amount": 150000,
+  "billID": "1100151403410",
+  "payID": "987654321",
+  "date": "1404/01/01"
+}
+```
+
+<div dir="rtl">
+
+### وب سرویس قبض موبایل — MobileBill
+
+بررسی وضعیت پرداخت و بدهی قبض موبایل.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `mobile` | رشته | بله | شماره موبایل | `09120000000` |
+
+</div>
+
+```java
+import ir.api.sdk.services.MobileBillService;
+
+var result = MobileBillService.post("09120000000");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "amount": 125000,
+  "billID": "1100151403410",
+  "payID": "12500134",
+  "date": "1403/08/01"
+}
+```
+
+<div dir="rtl">
+
+### وب سرویس قبض تلفن ثابت — TelBill
+
+بررسی وضعیت پرداخت و بدهی قبض تلفن ثابت.
+
+| پارامتر | نوع | اجباری | توضیح | نمونه‌مقدار |
+|---|---|---|---|---|
+| `tel` | رشته | بله | شماره تلفن ثابت همراه با کد شهر | `02188001111` |
+
+</div>
+
+```java
+import ir.api.sdk.services.TelBillService;
+
+var result = TelBillService.post("02188001111");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
+}
+System.out.println(result.data().amount() + " | " + result.data().payID());
+```
+
+<div dir="rtl">
+
+نمونه‌ی <code dir="ltr">data()</code>:
+
+</div>
+
+```json
+{
+  "amount": 125000,
+  "billID": "1100151403410",
+  "payID": "12500134",
+  "date": "1403/08/01"
+}
+```
+
+<div dir="rtl">
 
 ---
 
 ## ۷. سناریوهای پرکاربرد
 
-الگوی ثابت همه‌ی سناریوها: **اعتبارسنجی ورودی → یک فراخوانی → بررسی `success()` → تفسیر `data()` → پیام مناسب**. پس از `success() == false` برنامه پیام را نمایش می‌دهد و **متوقف می‌شود**؛ هیچ فراخوانی خودکار دوم، هیچ fallback خودکار و هیچ تلاش مجدد.
+الگوی هر سناریو یکی است: بررسی ورودی، یک فراخوانی، بررسی <code dir="ltr">success()</code> و سپس استفاده از <code dir="ltr">data()</code>. اگر نتیجه ناموفق بود، برنامه پیام را نشان می‌دهد و متوقف می‌شود.
 
-### سناریوی ۱ — `data` از نوع Boolean: تطبیق موبایل و کد ملی (Shahkar)
+### ارسال کد تایید پیامکی — SmsOTP
+
+کد با `SecureRandom` ساخته و با زمان انقضا نگه‌داری می‌شود. متغیر `STORE` فقط برای تست است؛ در محیط اصلی از Redis یا Spring Cache استفاده کنید.
+
+</div>
 
 ```java
-public static String verifyOwner(String nationalCode, String mobile) {
-    // ۱) اعتبارسنجی ورودی؛ درخواست نامعتبر اعتبار حساب را مصرف می‌کند
-    if (nationalCode == null || !nationalCode.matches("\\d{10}")) {
-        return "کد ملی باید ۱۰ رقم باشد.";
-    }
-    if (mobile == null || !mobile.matches("09\\d{9}")) {
-        return "شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.";
-    }
+import ir.api.sdk.services.SmsOTPService;
+import java.security.SecureRandom;
+import java.util.concurrent.ConcurrentHashMap;
 
-    // ۲) یک فراخوانی
-    ApiResult<Boolean> result = ShahkarService.post(nationalCode, mobile);
+record Otp(String code, long sentAt, long expiresAt) { }
 
-    // ۳) شکست یعنی توقف
-    if (!result.success()) {
-        return "استعلام انجام نشد: " + result.message();
-    }
+static final ConcurrentHashMap<String, Otp> STORE = new ConcurrentHashMap<>();
 
-    // ۴) تفسیر data مطابق OpenAPI (boolean)
-    return Boolean.TRUE.equals(result.data())
-            ? "شماره موبایل متعلق به این کد ملی است."
-            : "شماره موبایل با کد ملی تطابق ندارد.";
+public static String sendCode(String mobile) {
+    if (!mobile.matches("09[0-9]{9}")) return "شماره موبایل درست نیست.";
+
+    long now = System.currentTimeMillis();
+    Otp last = STORE.get(mobile);
+    if (last != null && now - last.sentAt() < 120_000) return "کمی بعد دوباره درخواست دهید.";
+
+    String code = String.valueOf(new SecureRandom().nextInt(100000, 1000000));
+    var result = SmsOTPService.post(code, mobile);
+    if (!result.success()) return result.message();
+    if (!result.data()) return "کد ارسال نشد.";
+
+    STORE.put(mobile, new Otp(code, now, now + 180_000));
+    return "کد تایید ارسال شد.";
 }
 ```
 
-### سناریوی ۲ — `data` عددی + مقدار با انقضا: ارسال کد یک‌بارمصرف پیامکی (SmsOTP) و اعلام گروهی (SendSms)
+<div dir="rtl">
+
+هنگام بررسی کد، زمان انقضا را کنترل کنید و کد را پس از اولین استفاده‌ی موفق حذف کنید. کد را هرگز در پاسخ HTTP یا لاگ نیاورید.
+
+### ارسال پیامک خدماتی — SendSms
+
+شماره‌ها پیش از ارسال بررسی می‌شوند تا برای درخواست نادرست هزینه‌ای پرداخت نشود.
+
+</div>
 
 ```java
-private static final SecureRandom RANDOM = new SecureRandom();
-// برای تست؛ در production از Redis یا Spring Cache با TTL استفاده کنید
-private static final Map<String, long[]> OTP_STORE = new ConcurrentHashMap<>(); // mobile -> {code, expiresAtMillis}
+import ir.api.sdk.services.SendSmsService;
+import java.util.List;
 
-public static String sendOtp(String mobile) {
-    if (mobile == null || !mobile.matches("09\\d{9}")) {
-        return "شماره موبایل نامعتبر است.";
+public static String notifyCustomers(String message, List<String> mobiles) {
+    if (!mobiles.stream().allMatch(mobile -> mobile.matches("09[0-9]{9}"))) {
+        return "یکی از شماره‌ها درست نیست.";
     }
-    long[] previous = OTP_STORE.get(mobile);
-    if (previous != null && previous[1] - 90_000 > System.currentTimeMillis()) {
-        return "کد قبلی هنوز معتبر است؛ کمی بعد دوباره تلاش کنید."; // محدودیت ارسال مجدد
-    }
-    int code = 100_000 + RANDOM.nextInt(900_000);                       // تولید سمت برنامه
-    ApiResult<Boolean> result = SmsOTPService.post(String.valueOf(code), mobile);
-    if (!result.success()) {
-        return "ارسال کد انجام نشد: " + result.message();              // توقف، بدون تلاش مجدد
-    }
-    OTP_STORE.put(mobile, new long[] {code, System.currentTimeMillis() + 120_000}); // انقضا ۲ دقیقه
-    return "کد ارسال شد.";                                             // هرگز خود کد را برنگردانید
-}
 
-public static boolean verifyOtp(String mobile, String userInput) {
-    long[] saved = OTP_STORE.get(mobile);
-    if (saved == null || System.currentTimeMillis() > saved[1]) {
-        return false;                                                   // وجود ندارد یا منقضی شده
-    }
-    boolean ok = String.valueOf(saved[0]).equals(userInput);
-    if (ok) {
-        OTP_STORE.remove(mobile);                                       // حذف پس از مصرف
-    }
-    return ok;
+    var result = SendSmsService.post(message, mobiles);
+    if (!result.success()) return result.message();
+
+    return "پیامک ثبت شد. مقدار نتیجه: " + result.data();
 }
 ```
 
-نمونه‌ی `data` عددی در همین دسته: `SendSms` مقدار `Integer` برمی‌گرداند:
+<div dir="rtl">
+
+### نمایش نام دارنده‌ی شبا — IbanInfo
+
+پیش از واریز وجه، نام دارنده و بانک شبا را به کاربر نشان دهید.
+
+</div>
 
 ```java
-ApiResult<Integer> sms = SendSmsService.post("سفارش شما ثبت شد.", List.of("09120001111"));
-if (!sms.success()) {
-    System.out.println("ارسال انجام نشد: " + sms.message());
-    return;
-}
-System.out.println("نتیجه‌ی ارسال: " + sms.data());
-```
+import ir.api.sdk.services.IbanInfoService;
 
-هشدار: مقدار OTP را در پاسخ HTTP یا لاگ برنگردانید.
+public static String ibanOwner(String iban) {
+    if (!iban.matches("IR[0-9]{24}")) return "شماره شبا درست نیست.";
 
-### سناریوی ۳ — `data` آبجکت: استعلام دارنده‌ی شبا پیش از تسویه (IbanInfo)
+    var result = IbanInfoService.post(iban);
+    if (!result.success()) return result.message();
+    if (result.data() == null) return "اطلاعاتی پیدا نشد.";
 
-```java
-public static String checkIbanBeforePayout(String iban) {
-    // ۱) اعتبارسنجی ورودی
-    if (iban == null || !iban.matches("IR\\d{24}")) {
-        return "شبا باید با IR شروع شود و ۲۶ نویسه باشد.";
-    }
-
-    // ۲) یک فراخوانی
-    ApiResult<IbanInfoService.IbanInfoData> result = IbanInfoService.post(iban);
-
-    // ۳) شکست یعنی توقف
-    if (!result.success()) {
-        return "استعلام انجام نشد: " + result.message();
-    }
-
-    // ۴) تفسیر data آبجکت — بررسی null قبل از خواندن فیلدها
-    IbanInfoService.IbanInfoData info = result.data();
-    if (info == null) {
-        return "اطلاعاتی برای این شبا برنگشت.";
-    }
-    if (!info.active()) {
-        return "این شبا فعال نیست.";
-    }
-    return "دارنده: " + info.name() + " — بانک: " + info.bankName();
+    var info = result.data();
+    return "دارنده: " + info.name() + "، بانک: " + info.bankName()
+            + (info.active() ? "، شبا فعال است." : "، شبا فعال نیست.");
 }
 ```
+
+<div dir="rtl">
 
 ---
 
-## ۸. تست بدون هزینه
+## ۸. بررسی اتصال و کلید
 
-سرویس `Echo` روی `https://s.api.ir/api/sandbox/echo` — بدون هزینه و بدون نیاز به اعتبار. برای بررسی صحت کلید و باز بودن مسیر شبکه. این مسیر در OpenAPI وجود دارد، بنابراین از کلاس تولیدشده‌ی [EchoService.java](src/main/java/ir/api/sdk/services/EchoService.java) استفاده می‌شود.
+سرویس `Echo` رایگان است و ساختار پاسخ آن با بقیه یکسان است:
 
-نمونه‌ی تست اتصال، مناسب health check در Spring Boot:
+</div>
 
 ```java
-import ir.api.sdk.ApiResult;
 import ir.api.sdk.services.EchoService;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthIndicator;
-import org.springframework.stereotype.Component;
 
-@Component
-public class ApiIrHealthIndicator implements HealthIndicator {
-
-    @Override
-    public Health health() {
-        ApiResult<EchoService.EchoData> result = EchoService.post("health", 5);
-        if (!result.success()) {
-            return Health.down().withDetail("message", result.message()).withDetail("code", result.code()).build();
-        }
-        boolean tokenOk = result.data() != null && result.data().tokenStatus();
-        return tokenOk ? Health.up().build() : Health.down().withDetail("message", "توکن نامعتبر است").build();
-    }
+var result = EchoService.post("علی");
+if (!result.success()) {
+    System.out.println(result.message());
+    return;
 }
+System.out.println(result.data().tokenStatus() ? "اتصال و کلید درست است." : "کلید را در APIIR_TOKEN تنظیم کنید.");
 ```
 
-بدون Spring هم همین فراخوانی کافی است:
+<div dir="rtl">
 
-```java
-ApiResult<EchoService.EchoData> r = EchoService.post("سلام");
-System.out.println(r.success() ? "اتصال و کلید درست است" : "مشکل: " + r.message() + " (code: " + r.code() + ")");
-```
+- **اتصال:** اگر <code dir="ltr">success()</code> برابر `true` بود، ارتباط با سرور برقرار است.
+- **کلید:** درستی کلید فقط از `data.tokenStatus` معلوم می‌شود، چون `Echo` با کلید نامعتبر هم پاسخ موفق می‌دهد.
 
 ---
 
 ## ۹. مدیریت خطا
 
-**قاعده‌ی تفسیر خروجی:** فقط `success()` را بررسی کنید. `success() == true` یعنی پاسخ پردازش شده و قابل استفاده است و `data()` نتیجه‌ی موردنظر را دارد. هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `message()` و معادل عددی همان دلیل در `code()` است. مقدار `code()` (از جمله `0`) رسیدن یا نرسیدن درخواست به سرور را تعیین نمی‌کند.
+فقط <code dir="ltr">success()</code> را بررسی کنید. دلیل ناموفق بودن در <code dir="ltr">message()</code> و معادل عددی آن در <code dir="ltr">code()</code> است. از مقدار <code dir="ltr">code()</code> نمی‌توان فهمید که درخواست به سرور رسیده است یا نه.
 
-- در OpenAPI جدول کدهای خطا تعریف نشده است؛ تنها قالب عمومی `success / code / message / data` وجود دارد.
-- `code() == 401` یعنی مشکل کلید (تنظیم‌نشده، نامعتبر یا خارج از محدودیت IP).
-- کد HTTP در این SDK وجود ندارد؛ همه‌ی پاسخ‌ها، حتی ۴۰۱، با همان قالب `ApiResult<T>` برمی‌گردند.
-
-خطاهای رایج:
-
-| نشانه | علت محتمل | راه‌حل |
+| نشانه | علت احتمالی | راه‌حل |
 |---|---|---|
-| `code() == 401` | توکن تنظیم‌نشده یا نامعتبر | `APIIR_TOKEN` یا `ApiIrConfig.token` را بررسی کنید؛ کلید و محدودیت IP در `https://p.api.ir` |
-| `message()` حاوی `ConnectException` یا `UnresolvedAddressException` | بسته بودن مسیر خروجی سرور به `s.api.ir` | فایروال / پراکسی خروجی سرور را باز کنید |
-| `message()` حاوی `HttpTimeoutException` | مهلت پاسخ تمام شده | `timeoutSeconds` را در همان فراخوانی بیشتر کنید (بخش ۳) |
-| `message()` حاوی `SSLHandshakeException` | JDK قدیمی یا گواهی ناشناخته | به‌روزرسانی JDK یا افزودن گواهی به `cacerts`؛ **نه** خاموش کردن `sslVerify` |
-| `message()` برابر «درخواست ناموفق بود.» | سرویس ناموفق بوده و پیامی نداده | مقادیر ورودی و اعتبار حساب را در پنل بررسی کنید |
+| کد `401` | کلید تنظیم نشده، نامعتبر یا محدود به IP دیگر است | کلید را از `https://p.api.ir` دوباره کپی و محدودیت IP آن را بررسی کنید |
+| پیام خطای اتصال یا DNS | مسیر خروجی سرور شما به `s.api.ir` بسته است | فایروال یا پروکسی سرور را بررسی کنید |
+| پیام خطای گواهی SSL | گواهی‌های سرور شما قدیمی است | به‌روزرسانی JDK یا فایل `cacerts` آن |
+| پایان زمان انتظار | پاسخ در زمان تعیین‌شده نرسیده است | مقدار Timeout همان فراخوانی را بیشتر کنید |
 
-> **از حلقه‌ی بی‌نهایت بپرهیزید.** retry خودکار توصیه نمی‌شود، چون هر فراخوانی هزینه دارد. پس از خطا پیام را نمایش دهید و متوقف شوید؛ تلاش مجدد را به تصمیم کاربر یا یک فرآیند کنترل‌شده بسپارید.
+> پس از پاسخ ناموفق، درخواست را خودکار تکرار نکنید؛ هر فراخوانی ممکن است از اعتبار حساب کم کند. کتابخانه‌ی Resilience4j و Spring Retry هم برای این سرویس‌ها توصیه نمی‌شود.
 
 ---
 
 ## ۱۰. نکات امنیتی و عملیاتی
 
-- **فقط سمت سرور**: SDK را در Spring Boot، Jakarta EE یا سرویس پس‌زمینه اجرا کنید و هرگز در برنامه‌ی توزیع‌شده به کاربر نهایی (Android، JavaFX/Swing) قرار ندهید؛ توکن از JAR یا APK قابل استخراج است.
-- **توکن را در گیت یا `application.properties` عمومی نگذارید**؛ از متغیر محیطی `APIIR_TOKEN` یا Vault استفاده کنید.
-- **پس از تحویل پروژه کلید را حذف کنید** و مالک پروژه کلید خودش را در `https://p.api.ir` بسازد.
-- **قفل ضد ارسال دوباره روی فرم‌ها**: هر کلیک، یک فراخوانی و یک هزینه است.
-- **ورودی کاربر را قبل از ارسال اعتبارسنجی کنید** (طول کد ملی، فرمت موبایل، فرمت شبا) تا اعتبار حساب بابت درخواست نامعتبر مصرف نشود.
-- **متدها blocking هستند**: در محیط reactive (WebFlux) یا داخل event loop، آن‌ها را روی `Schedulers.boundedElastic()` یا یک `Executor` جدا اجرا کنید.
-- **محدودیت IP** را برای هر کلید در پنل فعال کنید؛ IP سرور را با `MyIPService` به دست آورید.
+- **سمت سرور:** کلید را در برنامه‌ی Android، JavaFX یا Swing قرار ندهید؛ کلید از فایل APK یا JAR قابل استخراج است.
+- **نگه‌داری کلید:** کلید را در متغیر محیطی نگه دارید، نه در `application.properties` عمومی یا گیت.
+- **کد reactive:** فراخوانی‌ها مسدودکننده‌اند؛ در WebFlux آن‌ها را به `boundedElastic` بسپارید.
+- **ورودی کاربر:** پیش از ارسال، قالب کد ملی، موبایل، شبا و کد پستی را بررسی کنید.
+- **ارسال دوباره‌ی فرم:** پس از کلیک، دکمه را غیرفعال کنید تا یک کاربر چند درخواست هم‌زمان نفرستد.
+- **محدودیت IP:** برای کلیدهای سرور، محدودیت IP را در پنل فعال کنید.
+- **مالکیت کلید:** پس از تحویل پروژه، کلید خود را حذف کنید تا مالک پروژه کلید خودش را بسازد.
 
 ---
 
 ## ۱۱. پشتیبانی و منابع
 
-- پنل کاربری: `https://p.api.ir`
-- نمونه‌کد سایر زبان‌ها: `https://s.api.ir/code`
-- OpenAPI به‌روز: `https://s.api.ir/json`
-- مستندات Postman: `https://documenter.getpostman.com/view/40733477/2sAYJ7gJsi`
-- وضعیت و اپتایم سرویس‌ها: `https://status.api.ir/status/api-ir`
-- ایمیل: `info@api.ir`
-- تلفن: `90002244`
-- وب‌سایت: `https://api.ir`
+- وب‌سایت `https://api.ir`
+- پنل کاربری `https://p.api.ir`
+- نمونه‌کد زبان‌ها `https://s.api.ir/code`
+- نسخه‌ی به‌روز OpenAPI در `https://s.api.ir/json`
+- مستندات Postman در `https://documenter.getpostman.com/view/40733477/2sAYJ7gJsi`
+- وضعیت سرویس‌ها `https://status.api.ir/status/api-ir`
+- ایمیل `info@api.ir`
+- تلفن `90002244`
+- مخزن `https://github.com/api-ir/java-sdk`
+
+</div>

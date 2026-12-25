@@ -1,5 +1,6 @@
 /*
- * API.IR Java SDK — نمونه استفاده
+ * API.IR Java SDK
+ * نمونه‌ی استفاده — تست اتصال و کلید با سرویس رایگان Echo
  *
  * https://api.ir
  */
@@ -7,20 +8,26 @@
 package ir.api.sdk.example;
 
 import ir.api.sdk.ApiResult;
-import ir.api.sdk.services.ShahkarService;
+import ir.api.sdk.services.EchoService;
+import ir.api.sdk.services.EchoService.EchoData;
 
+/** نمونه‌ی تست اتصال و درستی کلید؛ این سرویس هزینه ندارد */
 public class Example {
 
     public static void main(String[] args) {
-        ApiResult<Boolean> result = ShahkarService.post("0010007700", "09121001000");
+        ApiResult<EchoData> result = EchoService.post("علی");
 
         if (!result.success()) {
-            System.out.println("❌ " + result.message() + " (code: " + result.code() + ")");
+            System.out.println("اتصال برقرار نشد: " + result.message() + " (code: " + result.code() + ")");
             return;
         }
 
-        System.out.println(Boolean.TRUE.equals(result.data())
-                ? "✅ تطابق شماره موبایل با کد ملی تایید شد."
-                : "❌ شماره موبایل با کد ملی تطابق ندارد.");
+        // سرویس Echo با کلید نامعتبر هم موفق است؛ درستی کلید در tokenStatus می‌آید
+        if (!result.data().tokenStatus()) {
+            System.out.println("اتصال برقرار است؛ کلید خود را در ApiIrConfig یا APIIR_TOKEN تنظیم کنید.");
+            return;
+        }
+
+        System.out.println("اتصال و کلید درست است: " + result.data().greeting());
     }
 }

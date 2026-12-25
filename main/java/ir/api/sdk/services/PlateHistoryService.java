@@ -4,7 +4,6 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
@@ -15,10 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * با شماره پلاک و کد ملی مالک، تاریخچه‌ی کامل پلاک، مدل خودرو، سال ساخت و تاریخ نصب
- * و جداسازی آن را در یک نگاه مشاهده کنید.
- */
+/** تاریخچه‌ی پلاک، مدل خودرو و تاریخ نصب و فک */
 public final class PlateHistoryService {
 
     private static final String URL = "https://s.api.ir/api/sw1/PlateHistory";
@@ -26,13 +22,18 @@ public final class PlateHistoryService {
     private PlateHistoryService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — استعلام سبک، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
+    /**
+     * نتیجه‌ی استعلام تاریخچه پلاک
+     *
+     * @param plateHistory تاریخچه پلاک
+     * @param description  شرح / وضعیت پلاک
+     * @param serialNumber شماره سریال پلاک
+     */
+    public record PlateHistoryData(List<PlateHistoryItem> plateHistory, String description, String serialNumber) {
     }
 
     /**
-     * یک رکورد تاریخچه‌ی پلاک
+     * بخشی از نتیجه: PlateHistoryItem
      *
      * @param vehicleSystem سیستم خودرو
      * @param vehicleType   نوع وسیله نقلیه
@@ -49,23 +50,12 @@ public final class PlateHistoryService {
     }
 
     /**
-     * ساختار data در پاسخ استعلام تاریخچه پلاک
+     * تاریخچه‌ی پلاک، مدل خودرو و تاریخ نصب و فک
      *
-     * @param plateHistory تاریخچه پلاک
-     * @param description  شرح / وضعیت پلاک
-     * @param serialNumber شماره سریال پلاک
-     */
-    public record PlateHistoryData(
-            List<PlateHistoryItem> plateHistory,
-            String description,
-            String serialNumber) {
-    }
-
-    /**
      * @param nationalCode   کد ملی
-     * @param plateNumber    پلاک به فرمت «ایران 11 – 1111 ب 11»
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع {@link PlateHistoryData} است
+     * @param plateNumber    پلاک خودرو
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()، مثل data().plateHistory()
      */
     public static ApiResult<PlateHistoryData> post(String nationalCode, String plateNumber, int timeoutSeconds) {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -75,8 +65,14 @@ public final class PlateHistoryService {
         return ApiIrClient.send(URL, body, PlateHistoryData.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @param nationalCode کد ملی
+     * @param plateNumber  پلاک خودرو
+     * @return نتیجه در data()، مثل data().plateHistory()
+     */
     public static ApiResult<PlateHistoryData> post(String nationalCode, String plateNumber) {
-        return post(nationalCode, plateNumber, defaultTimeout());
+        return post(nationalCode, plateNumber, ApiIrConfig.timeoutSeconds);
     }
 }

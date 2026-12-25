@@ -4,16 +4,16 @@
  *
  * https://api.ir
  */
-
 package ir.api.sdk.services;
 
 import ir.api.sdk.ApiIrClient;
 import ir.api.sdk.ApiIrConfig;
 import ir.api.sdk.ApiResult;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** ارائه‌ی روزانه‌ی تصاویر پس‌زمینه‌ی جدید از سراسر جهان برای جذاب‌تر کردن محیط نرم‌افزار و سایت. */
+/** دریافت روزانه‌ی تصویر پس‌زمینه‌ی جدید برای نرم‌افزار یا سایت */
 public final class WallpaperService {
 
     private static final String URL = "https://s.api.ir/api/sw1/Wallpaper";
@@ -21,25 +21,24 @@ public final class WallpaperService {
     private WallpaperService() {
     }
 
-    /** مهلت پیش‌فرض این سرویس به ثانیه — پاسخ رشته‌ای کوتاه، از تنظیم سراسری */
-    private static int defaultTimeout() {
-        return ApiIrConfig.timeoutSeconds;
-    }
-
     /**
-     * این سرویس ورودی ندارد و بدنه‌ی {@code {}} ارسال می‌شود.
+     * دریافت روزانه‌ی تصویر پس‌زمینه‌ی جدید برای نرم‌افزار یا سایت
      *
-     * @param timeoutSeconds مهلت پاسخ به ثانیه؛ پیش‌فرض این سرویس ۳۰ ثانیه
-     * @return مقدار data از نوع String است
+     * @param timeoutSeconds مقدار Timeout به ثانیه
+     * @return نتیجه در data()
      */
     public static ApiResult<String> post(int timeoutSeconds) {
-        Map<String, Object> body = Map.of();
+        Map<String, Object> body = new LinkedHashMap<>();
 
         return ApiIrClient.send(URL, body, String.class, timeoutSeconds);
     }
 
-    /** نسخه‌ی کوتاه با مهلت پیش‌فرض این سرویس */
+    /**
+     * نسخه‌ی کوتاه با مقدار Timeout سراسری
+     *
+     * @return نتیجه در data()
+     */
     public static ApiResult<String> post() {
-        return post(defaultTimeout());
+        return post(ApiIrConfig.timeoutSeconds);
     }
 }
